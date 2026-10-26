@@ -1,3 +1,4 @@
+using Quiz29N.Platform;
 using UnityEngine.UIElements;
 
 namespace Quiz29N.UI.Screens
@@ -6,6 +7,9 @@ namespace Quiz29N.UI.Screens
     {
         protected readonly AppController App;
         public VisualElement Root { get; protected set; }
+
+        /// <summary>The music this screen asks for. Menus, by default.</summary>
+        public virtual MusicCue Music => MusicCue.Menu;
 
         protected AppScreen(AppController app)
         {
@@ -27,6 +31,8 @@ namespace Quiz29N.UI.Screens
             Root.AddToClassList("screen--center");
             Root.Add(Ui.MakeLabel("CARGANDO PROPUESTAS…", "title", "title--small"));
         }
+
+        public override MusicCue Music => MusicCue.None;
 
         public override void OnBack()
         {

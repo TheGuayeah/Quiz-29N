@@ -25,6 +25,7 @@ namespace Quiz29N.UI
         public GameContent Content { get; private set; }
         public PlayerDataStore Store { get; private set; }
         public System.Random Rng { get; private set; }
+        public MusicPlayer Music { get; private set; }
 
         /// <summary>Random order drawn once per session and kept for every game.</summary>
         public IReadOnlyList<PartyDefinition> PartyOrder { get; private set; }
@@ -58,9 +59,11 @@ namespace Quiz29N.UI
             app.Add(safe);
             root.Add(app);
             app.RegisterCallback<GeometryChangedEvent>(_ => OnLayoutChanged());
+            Music = gameObject.AddComponent<MusicPlayer>();
 
             Store = new PlayerDataStore();
             Haptics.Enabled = Store.Data.hapticsEnabled;
+            Music.Enabled = Store.Data.musicEnabled;
             Rng = new System.Random();
             PartyOrder = PartyOrderShuffler.Shuffled(catalog.parties.Where(p => p != null), Rng);
 
@@ -96,6 +99,7 @@ namespace Quiz29N.UI
             screenContainer.Clear();
             current = screen;
             screenContainer.Add(screen.Root);
+            Music.Enter(screen.Music);
         }
 
         public void ShowHome() => Show(new HomeScreen(this));

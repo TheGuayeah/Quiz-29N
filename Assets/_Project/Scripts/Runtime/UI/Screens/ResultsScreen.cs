@@ -31,6 +31,8 @@ namespace Quiz29N.UI.Screens
             };
         }
 
+        public override MusicCue Music => MusicCue.Results;
+
         protected abstract void PlayAgain();
 
         protected virtual string ShareText() => "";

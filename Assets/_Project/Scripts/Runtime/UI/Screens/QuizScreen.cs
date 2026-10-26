@@ -12,6 +12,9 @@ namespace Quiz29N.UI.Screens
     /// </summary>
     public class QuizScreen : AppScreen
     {
+        // Silence during rounds, so the player reads in peace.
+        public override MusicCue Music => MusicCue.Game;
+
         readonly QuizSession session;
         readonly GameMode mode;
         readonly RevealCard card;

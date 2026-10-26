@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using Quiz29N.Data;
 using Quiz29N.Game;
+using Quiz29N.Platform;
 
 namespace Quiz29N.UI.Screens
 {
@@ -11,6 +12,9 @@ namespace Quiz29N.UI.Screens
     /// </summary>
     public class AffinityResultsScreen : ResultsScreen
     {
+        // No fanfare here: it could sound like celebrating the party at the top.
+        public override MusicCue Music => MusicCue.Quiet;
+
         public AffinityResultsScreen(AppController app, AffinitySession session) : base(app, "TU AFINIDAD", false)
         {
             var percents = session.PercentByParty();

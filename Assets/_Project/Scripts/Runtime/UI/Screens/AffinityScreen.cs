@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Quiz29N.Data;
 using Quiz29N.Game;
+using Quiz29N.Platform;
 using UnityEngine.UIElements;
 
 namespace Quiz29N.UI.Screens
@@ -8,6 +9,9 @@ namespace Quiz29N.UI.Screens
     /// <summary>Afinidad: blind cards per topic, pick one or "ninguna". Parties are revealed only at the end.</summary>
     public class AffinityScreen : AppScreen
     {
+        // Silence during rounds, so the player reads in peace.
+        public override MusicCue Music => MusicCue.Game;
+
         readonly AffinitySession session;
         readonly Label progress;
         readonly Label topic;

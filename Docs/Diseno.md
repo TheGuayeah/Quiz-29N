@@ -260,6 +260,13 @@ Scripts principales:
 - `ResultsScreen`: resumen por modo y tarjeta para compartir.
 - `PartyOrderShuffler`: orden de botones aleatorio por sesión.
 
+- Decisión (26 oct): el juego tiene sintonía propia, original y generada por código (`Tools/generate_theme_music.py`, en `Resources/Audio/Music`). El motivo hace la pregunta del juego («¿De quién es la propuesta?»), se queda en el aire y se resuelve en un arpegio do-mi-sol. Hay cuatro piezas, y cada pantalla pide la suya (`MusicCue`):
+  - Al abrir la app suena el tema completo una vez y después el bucle de menú, más bajo, en inicio, elección de tema e información.
+  - Al empezar una partida suena la ráfaga corta y la partida va en silencio, para leer tranquilo.
+  - El resumen de Clásico, Por tema e Hipocresía tiene una fanfarria que es la misma con cualquier puntuación.
+  - El resumen de Afinidad no tiene música: una fanfarria sobre el partido más afín podría sonar a celebrarlo.
+  - La música se desactiva con el interruptor «Música», que se guarda solo en el dispositivo. En WebGL el navegador no deja sonar nada hasta el primer toque.
+
 ## Legal, marcas y neutralidad
 
 Puntos a validar con un abogado antes de publicar (esto es orientación, no asesoramiento legal):

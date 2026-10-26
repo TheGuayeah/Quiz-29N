@@ -18,6 +18,15 @@ namespace Quiz29N.UI.Screens
             Q<Button>("methodology").clicked += () => app.ShowInfo(InfoScreen.Page.Methodology);
             Q<Button>("credits").clicked += () => app.ShowInfo(InfoScreen.Page.Credits);
 
+            var music = Q<Toggle>("music");
+            music.SetValueWithoutNotify(app.Store.Data.musicEnabled);
+            music.RegisterValueChangedCallback(e =>
+            {
+                app.Store.Data.musicEnabled = e.newValue;
+                app.Music.Enabled = e.newValue;
+                app.Store.Save();
+            });
+
             var haptics = Q<Toggle>("haptics");
             haptics.SetValueWithoutNotify(app.Store.Data.hapticsEnabled);
             haptics.RegisterValueChangedCallback(e =>

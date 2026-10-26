@@ -11,6 +11,9 @@ namespace Quiz29N.UI.Screens
     /// </summary>
     public class PromiseScreen : AppScreen
     {
+        // Silence during rounds, so the player reads in peace.
+        public override MusicCue Music => MusicCue.Game;
+
         readonly PromiseSession session;
         readonly Label progress;
         readonly Label hits;

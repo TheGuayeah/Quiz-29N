@@ -29,6 +29,7 @@
             <ui:Button name="methodology" class="link-button" text="Metodología" />
             <ui:Button name="credits" class="link-button" text="Fuentes y créditos" />
         </ui:VisualElement>
+        <ui:Toggle name="music" class="toggle" label="Música" />
         <ui:Toggle name="haptics" class="toggle" label="Vibración" />
         <ui:Label class="disclaimer" text="Juego independiente, sin afiliación con ningún partido. No recomienda voto." />
     </ui:ScrollView>
