@@ -39,6 +39,7 @@ Three assemblies under `Assets/_Project`: `Quiz29N.Runtime`, `Quiz29N.Editor` an
 
 ## Version control
 
+- Work locally on the developer machine. Don't push a change until it has been opened in Unity there: it compiles with no errors, works in Play mode on `Main.unity` and the EditMode tests pass. A session that can't run Unity (for example a cloud container) must not push code changes; it should hand them off to a local session instead.
 - Commit every asset and `.cs` file together with its `.meta`. Moving or renaming assets outside the Editor breaks GUID references.
 - Keep `Library/`, `Temp/`, `Obj/`, `Build(s)/`, `Logs/`, `UserSettings/`, IDE files and mobile build outputs out of commits.
 - Binary assets (images, audio, fonts, video, FBX) go through Git LFS (`.gitattributes`).
