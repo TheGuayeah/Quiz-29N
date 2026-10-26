@@ -18,7 +18,7 @@ Principios de neutralidad que condicionan todo el diseño:
 2. Mismo reparto por temas para todos los partidos.
 3. Mismo estilo de redacción, longitud similar y ningún adjetivo valorativo añadido.
 4. Cada propuesta enlaza a su fuente original verificable.
-5. Ningún partido tiene posición privilegiada en pantalla (orden de botones aleatorio por sesión).
+5. Ningún partido tiene posición privilegiada en pantalla (orden de botones aleatorio por sesión). Excepción: el gráfico hexagonal de Afinidad tiene un orden de ejes fijo, con PP, VOX y SALF en la mitad derecha (ver Afinidad).
 
 ## Contexto electoral y partidos
 
@@ -34,6 +34,8 @@ Las generales son el domingo 29 de noviembre de 2026, con campaña del 13 al 27 
 | SALF | Programa estatal único |
 
 Matiz importante: Frente Amplio y Podemos van juntos en Canarias y la Comunitat Valenciana (allí liderado por Compromís). El juego usará solo los programas estatales de cada partido y lo dirá en la pantalla de créditos.
+
+Decisión (26 oct): la pantalla de créditos enlaza tres programas por partido. El estatal de las generales del 29N es la fuente de las propuestas. Los de las generales de 2023 (solo para los partidos que se presentaron; SALF no existía) y los de las europeas de 2024 son las fuentes de las promesas de Hipocresía; para SALF, las europeas serían la única, pero se presentó como agrupación de electores y no se ha localizado ningún programa publicado (sus promesas son solo declaraciones; ver la decisión sobre declaraciones más abajo). Cada enlace es un dato del partido (`PartyDefinition.programUrl`, `program2023Url` y `europeanProgramUrl`, con `ranInGeneral2023` para marcar quién no se presentó). En 2023, los partidos del Frente Amplio y Podemos fueron dentro de Sumar, así que para ellos se usa el programa de Sumar de 2023, y créditos y metodología lo dicen. Los programas conjuntos de Canarias y la Comunitat Valenciana y los autonómicos siguen fuera.
 
 Abierto: los programas aún no están publicados; hay que confirmar fechas de publicación de cada uno.
 
@@ -65,11 +67,15 @@ Propuestas compartidas: si dos o más partidos proponen lo mismo, en el MVP se e
 
 Afinidad (v1.1): cada pregunta es un tema y muestra 18 propuestas a ciegas, 3 por partido, en orden aleatorio; el jugador elige la que prefiere o "ninguna". Al final se revela el partido de cada elección en una lista y un gráfico hexagonal (radar de 6 ejes, uno por partido) con la puntuación: +1 al partido de cada propuesta elegida, mostrado como % de preguntas. Se calcula solo en el dispositivo y nunca se envía (ver Legal).
 
+Decisión (26 oct): el gráfico hexagonal usa siempre el mismo orden de ejes, no el aleatorio de la sesión. El hexágono se dibuja con un lado vertical a cada lado, así que hay tres vértices por mitad y ninguno arriba ni abajo. De arriba abajo: PP, VOX y SALF en la mitad derecha, y PSOE, Frente Amplio y Podemos en la izquierda. Es una excepción al principio de neutralidad 5: el reparto fijo sugiere un eje izquierda-derecha y puede hacer que el resultado se lea como una posición ideológica. El orden es un dato (`QuizConfig.radarPartyOrder`), no está en el código.
+
 Hipocresía (v1.1): se muestran 3 promesas pasada de cada candidato o partido y el jugador elige Cumplida, No cumplida o A medias; después se revela el veredicto con su fuente. Al final, aciertos del jugador y balance de promesas de cada candidato.
 
 Hipocresía incluye también rondas de coherencia de voto: se muestra una promesa de un programa electoral anterior junto a una votación parlamentaria relacionada (Congreso, Senado o Parlamento Europeo), y el jugador elige Coherente (votó lo prometido), Incoherente (votó lo contrario) o A medias (abstención o voto dividido del grupo). La revelación enseña fecha, iniciativa votada, voto del grupo y enlace al registro oficial. Solo se usan votaciones de texto final o de totalidad, nunca enmiendas sueltas, porque sacadas de contexto inducen a error.
 
 Riesgo de neutralidad en Hipocresía: los historiales no son comparables. PP, PSOE, Podemos y los socios del Frente Amplio han gobernado en el Estado; VOX en comunidades autónomas; SALF solo tiene la campaña europea de 2024. Decisión abierta: igualar el número de promesas por partido, limitar el modo a quienes han gobernado o medir solo el acierto del jugador sin mostrar balance por partido.
+
+Decisión (26 oct): se iguala el número de promesas por partido (3 por partida) y el resumen final muestra un gráfico de barras horizontales con el grado de honestidad de cada partido. El grado es el porcentaje de promesas cumplidas (o votos coherentes) entre las mostradas de ese partido en la partida, y las cumplidas a medias cuentan la mitad. Usa el veredicto verificado, no la respuesta del jugador. Las filas van de más a menos honesto y cada barra lleva su desglose. Es una clasificación de la partida, así que su efecto depende de que las promesas de cada partido sean comparables (ver el riesgo de neutralidad de arriba). En caso de empate se usa el peso actual de cada partido en el Congreso (PP, PSOE, VOX, Frente Amplio por sus partidos del grupo Sumar, Podemos, SALF sin escaños). Ese orden es un dato (`QuizConfig.promiseChartPartyOrder`) y hay que actualizarlo si cambia el reparto de escaños. Debajo se aclara que los historiales no son comparables y que el resultado solo se basa en las preguntas respondidas en esa partida, así que puede variar al volver a jugar. Se calcula en el dispositivo y no se comparte: el texto para compartir solo lleva los aciertos del jugador. Se puede desactivar con `QuizConfig.showPromiseBalanceByParty`.
 
 Con votaciones el desequilibrio cambia de forma: PP, PSOE, VOX y Podemos tienen voto propio en el Congreso esta legislatura; el Frente Amplio nunca ha votado como tal, así que se usan los votos de sus partidos dentro del grupo Sumar, indicándolo en la revelación; SALF no tiene escaños en el Congreso y solo puede evaluarse con sus votos en el Parlamento Europeo desde 2024. Decisión: desequilibrio aceptado; se explica en la página de metodología y en la revelación de cada ronda afectada.
 
@@ -155,7 +161,23 @@ Dificultad: cada propuesta se etiqueta 1–3 por los redactores y luego se recal
 
 Afinidad reutiliza el mismo banco: cada pregunta toma una propuesta verificada de cada partido dentro del mismo tema, con longitudes parecidas para que ninguna destaque.
 
-Hipocresía necesita un banco aparte de promesas pasadas, con el mismo proceso de doble revisión: texto de la promesa, fecha y fuente original, veredicto (Cumplida, No cumplida, A medias) y fuente del veredicto (verificadores externos o metodología propia publicada). Ninguna promesa se publica sin las dos fuentes. Para las rondas de voto, la fuente del veredicto es el registro oficial de votaciones (datos abiertos del Congreso y del Senado, actas del Parlamento Europeo) y la promesa debe venir del programa de las elecciones anteriores a esa votación.
+Hipocresía necesita un banco aparte de promesas pasadas, con el mismo proceso de doble revisión: texto de la promesa, fecha y fuente original, veredicto (Cumplida, No cumplida, A medias) y fuente del veredicto (verificadores externos o metodología propia publicada). Ninguna promesa se publica sin las dos fuentes. Si el veredicto es No cumplida o A medias y el partido o candidato dio una justificación pública, se añade un extracto breve con su propia fuente, que se muestra en la revelación. Una justificación sin fuente no se publica. Para las rondas de voto, la fuente del veredicto es el registro oficial de votaciones (datos abiertos del Congreso y del Senado, actas del Parlamento Europeo) y la promesa debe venir del programa de las elecciones anteriores a esa votación.
+
+Decisión (26 oct): Hipocresía usa dos fuentes de promesas para todos los partidos: los programas (generales de 2023 y europeas de 2024) y las declaraciones públicas con hemeroteca verificable. Una declaración vale si cumple todo esto:
+- La hace el candidato, el líder o un portavoz oficial del partido, y su nombre se muestra (`candidate`).
+- Se hizo desde la campaña de las generales de 2023.
+- Es un compromiso concreto y comprobable, no una opinión ni una propuesta sin plazo ni responsable.
+- Su fuente es el registro original con fecha (vídeo, transcripción oficial, Diario de Sesiones, nota del partido) o, si no se conserva, un medio que la cite literalmente. Nunca un resumen ni un titular sin la cita.
+- Se cita en su contexto: si la frase cambia de sentido con lo que se dijo antes o después, no se usa.
+
+Las declaraciones pasan la misma doble revisión y necesitan las mismas dos fuentes que una promesa de programa, y la revelación dice de dónde viene la promesa («Programa electoral» o «Declaración pública»). Para no desequilibrar el modo, cada partido tiene el mismo número de rondas de declaración en el banco. SALF, que no publicó programa ni en 2023 ni en 2024, solo tiene declaraciones. Créditos y metodología lo explican.
+
+Decisión (26 oct): para probar el modo con promesas reales antes de la doble revisión, el Editor puede cargar el borrador (`Docs/Hipocresia/promesas_borrador.json`) con `QuizConfig.previewDraftPromises`. Solo funciona en el Editor: las builds lo ignoran y el borrador nunca va a StreamingAssets. La portada y cada ronda avisan de que es un borrador sin verificar.
+
+Decisión (26 oct): mientras los partidos no publiquen sus programas del 29N, las propuestas reales de prueba salen de los programas de las generales de 2023 y de las europeas de 2024 (`Docs/Propuestas/propuestas_borrador.json`, 3 por partido y tema). Es un borrador para probar Clásico, Por tema y Afinidad con textos reales, no el contenido de lanzamiento: el juego es sobre los programas del 29N, que sustituirán a estas propuestas cuando existan. `QuizConfig.previewDraftProposals` lo carga solo en el Editor, con las mismas garantías que el de promesas. Reglas del borrador:
+- Frente Amplio usa el programa europeo de Sumar de 2024 y, donde se queda corto, el de Sumar de 2023. Podemos usa solo su programa europeo de 2024, porque el de 2023 lo compartía con Sumar.
+- SALF no tiene programa nacional ni europeo, y no se usan sus contratos electorales autonómicos (Aragón y Castilla y León 2026). Decisión (26 oct): SALF juega en todos los modos con propuestas sacadas de declaraciones públicas en redes sociales (`sourceType: statement`), con las mismas reglas que las declaraciones de Hipocresía: las hace su líder o un portavoz oficial, son propuestas concretas, se enlaza la publicación original con fecha y la revelación muestra autor y fecha («Declaración pública») en lugar de programa y página. Se busca el mismo número por tema que el resto; si en un tema hay menos, ese tema se iguala por abajo para todos. Cuando SALF publique programa para el 29N, sus propuestas salen de él como las de los demás.
+- La revelación dice de qué programa viene cada propuesta (`program`) y que es un borrador.
 
 ## Modelo de datos
 
@@ -182,6 +204,7 @@ Partidos como ScriptableObject (cambian poco y llevan assets); propuestas como J
 | blindText | string | Texto mostrado, 120–220 caracteres |
 | sourceExcerpt | string | Extracto literal corto para la revelación |
 | sourceUrl, sourcePage | string, int | Fuente verificable |
+| program | string | Programa de origen, mostrado al revelar; vacío = programa del 29N |
 | difficulty | int | 1–3 |
 | status | string | draft, reviewed, verified |
 | contentVersion | int | Para invalidar caché |
@@ -211,12 +234,14 @@ Partidos como ScriptableObject (cambian poco y llevan assets); propuestas como J
 | partyId, candidate | string | Candidato opcional |
 | text | string | Promesa redactada |
 | madeOn, sourceUrl | string | Fecha y fuente de la promesa |
+| sourceType | string | `program` (por defecto) o `statement` (declaración pública; exige `candidate`) |
 | verdict | string | fulfilled, broken, partial |
 | verdictSourceUrl | string | Fuente del veredicto |
 | status | string | draft, reviewed, verified |
 | kind | string | promise (cumplimiento) o vote (coherencia de voto) |
 | chamber, voteDate, initiative | string | Solo si kind = vote: cámara, fecha e iniciativa votada |
 | groupVote, voteUrl | string | Voto del grupo (sí, no, abstención, dividido) y enlace al registro oficial |
+| justification, justificationSourceUrl | string | Opcional, solo con veredicto No cumplida o A medias: justificación dada por el partido o candidato y su fuente |
 
 Estado local del jugador (PlayerPrefs o un JSON en `persistentDataPath`): ids vistos recientemente, mejores puntuaciones por modo, ajustes y el último resultado de Afinidad. Nada identificable, y nada de Afinidad sale del dispositivo.
 
@@ -234,6 +259,13 @@ Ajustes específicos de móvil:
 - Orientación vertical bloqueada en móvil; la web admite ambas.
 - Safe area para notch e isla dinámica aplicada al contenedor raíz de UI Toolkit.
 - Vibración corta al acertar o fallar (desactivable en ajustes).
+- Decisión (26 oct): cada tipo de botón tiene su efecto de sonido (genérico, volver, acción principal, modo, tema, tarjeta de Afinidad, enlace e interruptor). Los botones de respuesta (partidos en Clásico y Por tema, veredictos en Hipocresía) no tienen sonido propio: suena un arpegio ascendente si aciertas y dos notas graves descendentes si fallas. El sonido depende solo del acierto, nunca del partido, por la misma regla de neutralidad que iguala el tamaño y la animación de los botones. Los sonidos se sintetizan en código (`UiSoundSynth`), así que no hay archivos de audio. Se desactivan con el interruptor «Sonido» de la pantalla de inicio, que se guarda solo en el dispositivo.
+- Decisión (26 oct): el juego tiene sintonía propia, original y generada por código (`Tools/generate_theme_music.py`, en `Resources/Audio/Music`). El motivo hace la pregunta del juego («¿De quién es la propuesta?»), se queda en el aire y se resuelve en el mismo do-mi-sol del sonido de acierto. Hay cuatro piezas, y cada pantalla pide la suya (`MusicCue`):
+  - Al abrir la app suena el tema completo una vez y después el bucle de menú, más bajo, en inicio, elección de tema e información.
+  - Al empezar una partida suena la ráfaga corta y la partida va en silencio, para leer tranquilo.
+  - El resumen de Clásico, Por tema e Hipocresía tiene una fanfarria que es la misma con cualquier puntuación.
+  - El resumen de Afinidad no tiene música: una fanfarria sobre el partido más afín podría sonar a celebrarlo.
+  - La música se desactiva con el interruptor «Música», aparte de «Sonido», y se guarda solo en el dispositivo. En WebGL el navegador no deja sonar nada hasta el primer toque.
 - Compartir resultado con la hoja nativa de Android/iOS (plugin de share nativo); en web, copiar enlace.
 - Enlaces a la fuente con `Application.OpenURL`, que abre el navegador del sistema.
 - Caché del JSON en `persistentDataPath` para jugar sin conexión.
@@ -259,13 +291,6 @@ Scripts principales:
 - `RevealCard`: animación de volteo, extracto y enlace a la fuente (`Application.OpenURL`).
 - `ResultsScreen`: resumen por modo y tarjeta para compartir.
 - `PartyOrderShuffler`: orden de botones aleatorio por sesión.
-
-- Decisión (26 oct): el juego tiene sintonía propia, original y generada por código (`Tools/generate_theme_music.py`, en `Resources/Audio/Music`). El motivo hace la pregunta del juego («¿De quién es la propuesta?»), se queda en el aire y se resuelve en un arpegio do-mi-sol. Hay cuatro piezas, y cada pantalla pide la suya (`MusicCue`):
-  - Al abrir la app suena el tema completo una vez y después el bucle de menú, más bajo, en inicio, elección de tema e información.
-  - Al empezar una partida suena la ráfaga corta y la partida va en silencio, para leer tranquilo.
-  - El resumen de Clásico, Por tema e Hipocresía tiene una fanfarria que es la misma con cualquier puntuación.
-  - El resumen de Afinidad no tiene música: una fanfarria sobre el partido más afín podría sonar a celebrarlo.
-  - La música se desactiva con el interruptor «Música», que se guarda solo en el dispositivo. En WebGL el navegador no deja sonar nada hasta el primer toque.
 
 ## Legal, marcas y neutralidad
 

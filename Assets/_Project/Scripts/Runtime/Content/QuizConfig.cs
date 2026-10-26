@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Quiz29N.Content
@@ -33,10 +34,32 @@ namespace Quiz29N.Content
         [Tooltip("Blind options per party in each question. Design: 3 per party, 18 cards.")]
         public int affinityOptionsPerParty = 3;
 
+        // Clockwise from the upper-right vertex, so top to bottom: right side pp, vox, salf; left side psoe, fa, podemos.
+        [Tooltip("Fixed axis order of the Afinidad radar, clockwise from the upper-right vertex. " +
+                 "Parties missing from the list are appended in the session order. Design decision, see Docs/Diseno.md.")]
+        public List<string> radarPartyOrder = new List<string> { "pp", "vox", "salf", "podemos", "fa", "psoe" };
+
         [Header("Hipocresía")]
         public int promisesPerParty = 3;
 
-        [Tooltip("Open neutrality decision in the design: show each party's promise balance at the end, or only the player's hits.")]
-        public bool showPromiseBalanceByParty;
+        [Tooltip("Show the per-party honesty bar chart at the end of Hipocresía (decision recorded in Docs/Diseno.md). " +
+                 "Off shows only the player's hits.")]
+        public bool showPromiseBalanceByParty = true;
+
+        // Seats in the Congreso, XV legislatura (Oct 2026): PP, PSOE, VOX, Frente Amplio (its parties sit in the
+        // Sumar group), Podemos, SALF (no seats; MEPs only). Update it if the seat count changes.
+        [Tooltip("Tie-break order of the Hipocresía chart (rows go from most to least honest): current weight in the " +
+                 "Congreso, largest first. Parties missing from the list go last. Design decision, see Docs/Diseno.md.")]
+        public List<string> promiseChartPartyOrder = new List<string> { "pp", "psoe", "vox", "fa", "podemos", "salf" };
+
+        [Header("Pruebas (solo Editor)")]
+        [Tooltip("Plays Hipocresía with the real draft promises in Docs/Hipocresia/promesas_borrador.json instead of " +
+                 "promises.json, accepting unverified entries and missing sources. Editor only: builds always ignore it, " +
+                 "and drafts never go to StreamingAssets until they pass the double review.")]
+        public bool previewDraftPromises;
+        [Tooltip("Plays Clásico, Por tema and Afinidad with the real draft proposals in Docs/Propuestas/propuestas_borrador.json " +
+                 "(2023 general and 2024 European programs) instead of proposals.json. Parties without any proposal are left " +
+                 "out of those modes. Editor only: builds always ignore it.")]
+        public bool previewDraftProposals;
     }
 }

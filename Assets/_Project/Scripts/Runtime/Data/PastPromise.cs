@@ -20,13 +20,20 @@ namespace Quiz29N.Data
         /// <summary>Partially kept, or abstention / split group vote.</summary>
         public const string VerdictPartial = "partial";
 
+        /// <summary>The promise comes from an election program (2023 general or 2024 European). Default when empty.</summary>
+        public const string SourceProgram = "program";
+        /// <summary>A public statement with a verifiable record (video, transcript, Diario de Sesiones, literal quote in the press).</summary>
+        public const string SourceStatement = "statement";
+
         public string id;
         public string partyId;
-        /// <summary>Optional.</summary>
+        /// <summary>Optional for program promises; for statements, who said it (required).</summary>
         public string candidate;
         public string text;
         public string madeOn;
         public string sourceUrl;
+        /// <summary>program (default) or statement.</summary>
+        public string sourceType;
         public string verdict;
         public string verdictSourceUrl;
         public string status;
@@ -40,7 +47,20 @@ namespace Quiz29N.Data
         public string groupVote;
         public string voteUrl;
 
+        // Optional, only shown for broken or partial verdicts: the reason the party or candidate gave, quoted
+        // briefly, and where they gave it. Without a source the validator drops it.
+        public string justification;
+        public string justificationSourceUrl;
+
         public bool IsVote => kind == KindVote;
+
+        public bool IsStatement => sourceType == SourceStatement;
+
+        public static bool IsValidSourceType(string sourceType) =>
+            string.IsNullOrEmpty(sourceType) || sourceType == SourceProgram || sourceType == SourceStatement;
+
+        public bool HasJustification =>
+            verdict != VerdictFulfilled && !string.IsNullOrWhiteSpace(justification) && !string.IsNullOrEmpty(justificationSourceUrl);
 
         public static bool IsValidVerdict(string verdict) =>
             verdict == VerdictFulfilled || verdict == VerdictBroken || verdict == VerdictPartial;

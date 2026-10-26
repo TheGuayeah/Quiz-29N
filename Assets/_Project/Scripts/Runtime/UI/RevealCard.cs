@@ -6,7 +6,7 @@ namespace Quiz29N.UI
 {
     /// <summary>
     /// The proposal card. Front: topic chip and blind text. Back (after a flip): party, short literal
-    /// excerpt, "Programa, pág. N", link to the source and "Reportar propuesta".
+    /// excerpt, "Programa, pág. N" (or the author and date of a public statement), link to the source and "Reportar propuesta".
     /// </summary>
     public class RevealCard
     {
@@ -83,7 +83,15 @@ namespace Quiz29N.UI
                     party.style.color = partyDefinition.textColor;
                 }
                 excerpt.text = string.IsNullOrEmpty(proposal.sourceExcerpt) ? "" : $"«{proposal.sourceExcerpt}»";
-                page.text = proposal.sourcePage > 0 ? $"Programa, pág. {proposal.sourcePage}" : "Programa";
+                if (proposal.IsStatement)
+                    page.text = $"Declaración pública · {proposal.candidate} · {proposal.madeOn}";
+                else
+                {
+                    var program = string.IsNullOrEmpty(proposal.program) ? "Programa" : proposal.program;
+                    page.text = proposal.sourcePage > 0 ? $"{program}, pág. {proposal.sourcePage}" : program;
+                }
+                if (proposal.status != ContentStatus.Verified)
+                    page.text += " · BORRADOR";
                 Ui.SetVisible(text, false);
                 Ui.SetVisible(back, true);
                 Root.AddToClassList("card--revealed");

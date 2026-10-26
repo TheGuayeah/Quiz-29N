@@ -15,9 +15,14 @@
                 <ui:VisualElement name="reveal" class="card__back">
                     <ui:Label name="verdict" class="card__verdict" text="" />
                     <ui:Label name="group-vote" class="card__page" text="" />
+                    <ui:VisualElement name="justification" class="card__justification">
+                        <ui:Label name="justification-title" class="card__justification-title" text="JUSTIFICACIÓN" />
+                        <ui:Label name="justification-text" class="card__justification-text" text="" />
+                    </ui:VisualElement>
                     <ui:VisualElement class="card__links">
                         <ui:Button name="promise-source" class="btn btn--small btn--ghost" text="FUENTE DE LA PROMESA" />
                         <ui:Button name="verdict-source" class="btn btn--small" text="FUENTE DEL VEREDICTO" />
+                        <ui:Button name="justification-source" class="btn btn--small btn--ghost" text="FUENTE DE LA JUSTIFICACIÓN" />
                     </ui:VisualElement>
                 </ui:VisualElement>
             </ui:VisualElement>

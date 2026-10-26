@@ -58,6 +58,7 @@ namespace Quiz29N.UI.Screens
             Q<Button>("promise-source").clicked += () => Ui.OpenUrl(session.Current?.sourceUrl);
             Q<Button>("verdict-source").clicked += () =>
                 Ui.OpenUrl(session.Current == null ? null : session.Current.IsVote ? session.Current.voteUrl : session.Current.verdictSourceUrl);
+            Q<Button>("justification-source").clicked += () => Ui.OpenUrl(session.Current?.justificationSourceUrl);
             next.clicked += OnNext;
 
             if (session.Rounds.Count == 0)
@@ -84,11 +85,20 @@ namespace Quiz29N.UI.Screens
             progress.text = $"{session.Index + 1}/{session.Rounds.Count}";
             hits.text = $"{session.Hits} ACIERTOS";
             kind.text = p.IsVote ? "COHERENCIA DE VOTO" : "PROMESA";
+            // Editor draft preview: every round says it is unverified.
+            if (p.status != ContentStatus.Verified)
+                kind.text += " · BORRADOR";
 
             var party = Ui.PartyName(App.Catalog, p.partyId);
             who.text = string.IsNullOrEmpty(p.candidate) ? party.ToUpperInvariant() : $"{p.candidate.ToUpperInvariant()} · {party.ToUpperInvariant()}";
+            // Party colors identify who made the promise; the verdict buttons below stay neutral.
+            var definition = App.Catalog.Find(p.partyId);
+            who.style.backgroundColor = definition != null ? new StyleColor(definition.brandColor) : new StyleColor(StyleKeyword.Null);
+            who.EnableInClassList("card__party--brand", definition != null);
             text.text = p.text;
-            madeOn.text = string.IsNullOrEmpty(p.madeOn) ? "" : $"Prometido: {p.madeOn}";
+            // Say where the promise comes from: an election program or a public statement.
+            var origin = p.IsStatement ? "Declaración pública" : "Programa electoral";
+            madeOn.text = string.IsNullOrEmpty(p.madeOn) ? origin : $"{origin} · {p.madeOn}";
             vote.text = p.IsVote ? $"Votación: {p.initiative} ({p.chamber}, {p.voteDate})" : "";
             Ui.SetVisible(vote, p.IsVote);
 
@@ -107,12 +117,29 @@ namespace Quiz29N.UI.Screens
             var p = session.Current;
             var correct = session.Answer(value);
             Haptics.Pulse();
+            UiSounds.Play(correct ? UiSound.Hit : UiSound.Miss);
 
             verdict.text = $"{(correct ? "¡ACIERTO!" : "¡FALLO!")}  VEREDICTO: {VerdictName(p, p.verdict)}";
             verdict.EnableInClassList("card__verdict--hit", correct);
             verdict.EnableInClassList("card__verdict--miss", !correct);
             groupVote.text = p.IsVote && !string.IsNullOrEmpty(p.groupVote) ? $"Voto del grupo: {p.groupVote}" : "";
-            Q<Button>("verdict-source").text = p.IsVote ? "REGISTRO OFICIAL" : "FUENTE DEL VEREDICTO";
+            var verdictSource = Q<Button>("verdict-source");
+            verdictSource.text = p.IsVote ? "REGISTRO OFICIAL" : "FUENTE DEL VEREDICTO";
+            // Only drafts in the Editor preview can miss a source; verified promises always have both.
+            Ui.SetVisible(verdictSource, !string.IsNullOrEmpty(p.IsVote ? p.voteUrl : p.verdictSourceUrl));
+            Ui.SetVisible(Q<Button>("promise-source"), !string.IsNullOrEmpty(p.sourceUrl));
+            Q<Button>("promise-source").text = p.IsStatement ? "FUENTE DE LA DECLARACIÓN" : "FUENTE DE LA PROMESA";
+
+            // Broken or partial: the reason the party or candidate gave, if any, with its own source.
+            var justified = p.HasJustification;
+            Ui.SetVisible(Q<VisualElement>("justification"), justified);
+            Ui.SetVisible(Q<Button>("justification-source"), justified);
+            if (justified)
+            {
+                var author = string.IsNullOrEmpty(p.candidate) ? Ui.PartyName(App.Catalog, p.partyId) : p.candidate;
+                Q<Label>("justification-title").text = $"JUSTIFICACIÓN DADA POR {author.ToUpperInvariant()}";
+                Q<Label>("justification-text").text = $"«{p.justification}»";
+            }
 
             hits.text = $"{session.Hits} ACIERTOS";
             Ui.SetVisible(verdicts, false);

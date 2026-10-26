@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Quiz29N.Data;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -6,30 +7,30 @@ namespace Quiz29N.UI
 {
     /// <summary>
     /// Hexagonal radar (one axis per party) for the Afinidad result, drawn with Painter2D.
-    /// Every axis carries the party name and its value in text, not only its color.
+    /// Every axis carries the party chip (name in text) and its value, not only its color.
     /// </summary>
     public class HexRadarChart : VisualElement
     {
         public readonly struct Axis
         {
-            public readonly string Label;
+            public readonly PartyDefinition Party;
             /// <summary>0–100.</summary>
             public readonly float Percent;
-            public readonly Color Color;
 
-            public Axis(string label, float percent, Color color)
+            public Axis(PartyDefinition party, float percent)
             {
-                Label = label;
+                Party = party;
                 Percent = percent;
-                Color = color;
             }
+
+            public Color Color => Party.brandColor;
         }
 
         static readonly Color GridColor = new Color(1f, 1f, 1f, 0.25f);
         static readonly Color FillColor = new Color(0.957f, 0.769f, 0.188f, 0.45f);
 
         readonly List<Axis> axes = new List<Axis>();
-        readonly List<Label> labels = new List<Label>();
+        readonly List<VisualElement> labels = new List<VisualElement>();
 
         public HexRadarChart()
         {
@@ -47,8 +48,12 @@ namespace Quiz29N.UI
             labels.Clear();
             foreach (var axis in axes)
             {
-                var label = Ui.MakeLabel($"{axis.Label}\n{Mathf.RoundToInt(axis.Percent)} %", "radar__label");
-                label.style.position = Position.Absolute;
+                var label = new VisualElement();
+                label.AddToClassList("radar__label");
+                label.Add(Ui.MakePartyChip(axis.Party, compact: true));
+                label.Add(Ui.MakeLabel($"{Mathf.RoundToInt(axis.Percent)} %", "radar__percent"));
+                // Centered on its anchor whatever the chip width.
+                label.style.translate = new Translate(Length.Percent(-50), Length.Percent(-50));
                 labels.Add(label);
                 Add(label);
             }
@@ -61,8 +66,10 @@ namespace Quiz29N.UI
 
         Vector2 Point(int index, float fraction)
         {
-            // First axis points up, then clockwise.
-            var angle = -Mathf.PI / 2f + index * Mathf.PI * 2f / axes.Count;
+            // First axis sits half a step right of the top, then clockwise. With 6 axes that puts
+            // axes 0–2 on the right half and 3–5 on the left half (none straight up or down).
+            var step = Mathf.PI * 2f / axes.Count;
+            var angle = -Mathf.PI / 2f + step * 0.5f + index * step;
             return Center + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * Radius * fraction;
         }
 
@@ -72,11 +79,9 @@ namespace Quiz29N.UI
                 return;
             for (var i = 0; i < labels.Count; i++)
             {
-                var anchor = Point(i, 1.32f);
-                var label = labels[i];
-                // Width is fixed in USS (.radar__label) so the label can be centered on its anchor.
-                label.style.left = anchor.x - 48f;
-                label.style.top = anchor.y - 18f;
+                var anchor = Point(i, 1.36f);
+                labels[i].style.left = anchor.x;
+                labels[i].style.top = anchor.y;
             }
         }
 

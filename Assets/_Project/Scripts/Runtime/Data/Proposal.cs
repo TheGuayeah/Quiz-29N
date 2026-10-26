@@ -19,10 +19,23 @@ namespace Quiz29N.Data
         public string sourceExcerpt;
         public string sourceUrl;
         public int sourcePage;
+        /// <summary>Program the proposal comes from, shown on reveal. Empty means the party's 29N program.</summary>
+        public string program;
+        /// <summary>
+        /// <see cref="PastPromise.SourceProgram"/> (default) or <see cref="PastPromise.SourceStatement"/>: a public statement
+        /// with a dated record, for a party without a program (SALF). Statements need <see cref="candidate"/> and <see cref="madeOn"/>.
+        /// </summary>
+        public string sourceType;
+        /// <summary>Who made the statement.</summary>
+        public string candidate;
+        /// <summary>Date of the statement, yyyy-MM-dd.</summary>
+        public string madeOn;
         /// <summary>1–3, set by editors and later recalibrated with real hit rates.</summary>
         public int difficulty;
         public string status;
         public int contentVersion;
+
+        public bool IsStatement => sourceType == PastPromise.SourceStatement;
     }
 
     /// <summary>Root object of proposals.json (JsonUtility cannot parse a top-level array).</summary>

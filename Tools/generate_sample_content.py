@@ -9,6 +9,7 @@ Usage: python3 Tools/generate_sample_content.py
 """
 import json
 import pathlib
+import random
 
 PARTIES = ["pp", "psoe", "vox", "fa", "podemos", "salf"]
 TOPICS = {
@@ -32,8 +33,8 @@ TOPIC_NAMES = {
     "medioambiente": "medio ambiente y energía",
 }
 PER_TOPIC = 5
-PROMISES_PER_PARTY = 3
-CONTENT_VERSION = 1
+JUSTIFIED_PER_PARTY = 2
+CONTENT_VERSION = 3
 OUT = pathlib.Path(__file__).resolve().parent.parent / "Assets" / "StreamingAssets" / "content"
 
 
@@ -63,20 +64,29 @@ def proposals():
 
 
 def promises():
-    verdicts = ["fulfilled", "broken", "partial"]
+    # Same verdict mix for every party across the bank (neutral sample), shuffled per party so each
+    # game (3 random promises per party) gives different results.
+    verdict_mix = ["broken"] * 3 + ["partial"] * 2 + ["fulfilled"] * 3
+    vote_numbers = {2, 6}
+    # Public statements instead of program promises; the same numbers for every party.
+    statement_numbers = {4, 7}
+    group_votes = {"fulfilled": "sí", "broken": "no", "partial": "abstención"}
     items = []
     for party in PARTIES:
-        for n in range(1, PROMISES_PER_PARTY + 1):
-            is_vote = n == PROMISES_PER_PARTY
+        verdicts = list(verdict_mix)
+        random.Random(f"promises-{party}").shuffle(verdicts)
+        justified = 0
+        for n, verdict in enumerate(verdicts, start=1):
+            is_vote = n in vote_numbers
             item = {
                 "id": f"pro-{party}-{n:02d}",
                 "partyId": party,
-                "candidate": "",
+                "candidate": "[EJEMPLO] Portavoz" if n in statement_numbers else "",
                 "text": f"[EJEMPLO] Promesa ficticia n.º {n}. Texto de relleno para probar el modo Hipocresía.",
                 "madeOn": "2023-07-01",
                 "sourceUrl": "https://example.org/promesa-de-ejemplo",
-                # Rotated so every party gets the same verdict mix in the sample data.
-                "verdict": verdicts[(n - 1) % len(verdicts)],
+                "sourceType": "statement" if n in statement_numbers else "program",
+                "verdict": verdict,
                 "verdictSourceUrl": "https://example.org/veredicto-de-ejemplo",
                 "status": "verified",
                 "kind": "vote" if is_vote else "promise",
@@ -86,8 +96,15 @@ def promises():
                     "chamber": "Congreso",
                     "voteDate": "2024-05-01",
                     "initiative": "Iniciativa de ejemplo (votación de totalidad)",
-                    "groupVote": "abstención",
+                    "groupVote": group_votes[verdict],
                     "voteUrl": "https://example.org/votacion-de-ejemplo",
+                })
+            # The same number of justifications per party, only on broken or partial verdicts.
+            if verdict != "fulfilled" and justified < JUSTIFIED_PER_PARTY:
+                justified += 1
+                item.update({
+                    "justification": "[EJEMPLO] Justificación ficticia: texto de relleno que no procede de ninguna declaración real.",
+                    "justificationSourceUrl": "https://example.org/justificacion-de-ejemplo",
                 })
             items.append(item)
     return {"contentVersion": CONTENT_VERSION, "isSample": True, "promises": items}

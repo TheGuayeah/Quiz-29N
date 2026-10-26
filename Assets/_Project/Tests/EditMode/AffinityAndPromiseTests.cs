@@ -71,5 +71,15 @@ namespace Quiz29N.Tests
             Assert.AreEqual(1, session.Hits);
             Assert.AreEqual(3, session.BalanceByParty()["pp"].Broken);
         }
+
+        [Test]
+        public void Promise_HonestyCountsKeptFullyAndPartialHalf()
+        {
+            Assert.AreEqual(50f, new PromiseSession.Balance(1, 1, 0).HonestyPercent, 0.01f);
+            Assert.AreEqual(50f, new PromiseSession.Balance(0, 1, 2).HonestyPercent, 0.01f);
+            Assert.AreEqual(100f, new PromiseSession.Balance(3, 0, 0).HonestyPercent, 0.01f);
+            Assert.AreEqual(0f, new PromiseSession.Balance(0, 3, 0).HonestyPercent, 0.01f);
+            Assert.AreEqual(0f, new PromiseSession.Balance(0, 0, 0).HonestyPercent, 0.01f);
+        }
     }
 }

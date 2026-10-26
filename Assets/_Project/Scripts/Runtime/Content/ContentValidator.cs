@@ -13,7 +13,9 @@ namespace Quiz29N.Content
         public const int MinBlindTextLength = 120;
         public const int MaxBlindTextLength = 220;
 
-        public static List<Proposal> ValidateProposals(ProposalBank bank, IList<string> partyIds, List<string> warnings)
+        /// <param name="previewDrafts">Editor draft preview only: also accepts entries that are not verified yet.</param>
+        public static List<Proposal> ValidateProposals(ProposalBank bank, IList<string> partyIds, List<string> warnings,
+            bool previewDrafts = false)
         {
             var result = new List<Proposal>();
             if (bank?.proposals == null)
@@ -22,7 +24,7 @@ namespace Quiz29N.Content
             var seen = new HashSet<string>();
             foreach (var p in bank.proposals)
             {
-                if (p == null || p.status != ContentStatus.Verified)
+                if (p == null || !(p.status == ContentStatus.Verified || previewDrafts))
                     continue;
                 if (string.IsNullOrEmpty(p.id) || !seen.Add(p.id))
                 {
@@ -39,6 +41,13 @@ namespace Quiz29N.Content
                     warnings.Add($"Propuesta {p.id}: falta texto o fuente.");
                     continue;
                 }
+                // A statement must say who made it and when, so the reveal can attribute it.
+                if (!PastPromise.IsValidSourceType(p.sourceType) ||
+                    (p.IsStatement && (string.IsNullOrWhiteSpace(p.candidate) || string.IsNullOrWhiteSpace(p.madeOn))))
+                {
+                    warnings.Add($"Propuesta {p.id}: tipo de fuente no válido o declaración sin autor o fecha.");
+                    continue;
+                }
                 var length = p.blindText.Length;
                 if (length < MinBlindTextLength || length > MaxBlindTextLength)
                     warnings.Add($"Propuesta {p.id}: {length} caracteres (objetivo {MinBlindTextLength}–{MaxBlindTextLength}).");
@@ -46,6 +55,18 @@ namespace Quiz29N.Content
             }
 
             return EqualizeByTopic(result, partyIds, warnings);
+        }
+
+        /// <summary>
+        /// Editor draft preview only: the parties that have at least one proposal in the bank. A party missing from the
+        /// draft would otherwise empty every topic, because <see cref="EqualizeByTopic"/> levels down.
+        /// </summary>
+        public static List<string> PartiesWithProposals(ProposalBank bank, IList<string> partyIds, List<string> warnings)
+        {
+            var result = partyIds.Where(id => bank?.proposals != null && bank.proposals.Any(p => p?.partyId == id)).ToList();
+            foreach (var id in partyIds.Except(result))
+                warnings.Add($"Vista previa: {id} no tiene propuestas y queda fuera de Clásico, Por tema y Afinidad.");
+            return result;
         }
 
         /// <summary>
@@ -101,7 +122,12 @@ namespace Quiz29N.Content
             return result;
         }
 
-        public static List<PastPromise> ValidatePromises(PromiseBank bank, IList<string> partyIds, List<string> warnings)
+        /// <param name="previewDrafts">
+        /// Editor draft preview only: also accepts unreviewed entries and keeps the ones that still miss a source or the
+        /// vote record, with a warning, so the real drafts can be played before the double review.
+        /// </param>
+        public static List<PastPromise> ValidatePromises(PromiseBank bank, IList<string> partyIds, List<string> warnings,
+            bool previewDrafts = false)
         {
             var result = new List<PastPromise>();
             if (bank?.promises == null)
@@ -109,7 +135,7 @@ namespace Quiz29N.Content
 
             foreach (var p in bank.promises)
             {
-                if (p == null || p.status != ContentStatus.Verified)
+                if (p == null || !(p.status == ContentStatus.Verified || previewDrafts))
                     continue;
                 if (!partyIds.Contains(p.partyId) || !PastPromise.IsValidVerdict(p.verdict) || string.IsNullOrWhiteSpace(p.text))
                 {
@@ -120,12 +146,26 @@ namespace Quiz29N.Content
                 if (string.IsNullOrEmpty(p.sourceUrl) || string.IsNullOrEmpty(p.verdictSourceUrl))
                 {
                     warnings.Add($"Promesa {p.id}: faltan las dos fuentes.");
+                    if (!previewDrafts)
+                        continue;
+                }
+                // A statement must say who made it, so the reveal can attribute it.
+                if (!PastPromise.IsValidSourceType(p.sourceType) || (p.IsStatement && string.IsNullOrWhiteSpace(p.candidate)))
+                {
+                    warnings.Add($"Promesa {p.id}: tipo de fuente no válido o declaración sin autor.");
                     continue;
                 }
                 if (p.IsVote && (string.IsNullOrEmpty(p.voteUrl) || string.IsNullOrEmpty(p.chamber) || string.IsNullOrEmpty(p.voteDate)))
                 {
                     warnings.Add($"Promesa {p.id}: ronda de voto sin cámara, fecha o registro oficial.");
-                    continue;
+                    if (!previewDrafts || string.IsNullOrEmpty(p.chamber) || string.IsNullOrEmpty(p.voteDate))
+                        continue;
+                }
+                // A justification is a claim too: without its source it is not shown.
+                if (!string.IsNullOrWhiteSpace(p.justification) && string.IsNullOrEmpty(p.justificationSourceUrl))
+                {
+                    warnings.Add($"Promesa {p.id}: justificación sin fuente, no se mostrará.");
+                    p.justification = null;
                 }
                 result.Add(p);
             }

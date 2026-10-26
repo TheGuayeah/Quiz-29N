@@ -40,7 +40,7 @@ namespace Quiz29N.UI.Screens
             Q<VisualElement>("card-slot").Add(card.Root);
 
             var grid = Q<VisualElement>("party-grid");
-            foreach (var party in app.PartyOrder)
+            foreach (var party in app.ProposalParties)
             {
                 var view = new PartyButtonView(party, OnPartyClicked);
                 buttons.Add(view);
@@ -88,6 +88,7 @@ namespace Quiz29N.UI.Screens
                     view.SetState(PartyButtonView.State.Faded);
             }
             Haptics.Pulse();
+            UiSounds.Play(outcome.IsCorrect ? UiSound.Hit : UiSound.Miss);
             card.Reveal(App.Catalog.Find(outcome.CorrectPartyId), outcome.IsCorrect, outcome.Points);
             next.text = session.Index + 1 >= session.Rounds.Count ? "VER RESULTADO" : "SIGUIENTE";
             Ui.SetShown(next, true);

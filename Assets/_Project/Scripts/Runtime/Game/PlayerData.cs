@@ -13,6 +13,7 @@ namespace Quiz29N.Game
         public List<string> recentProposalIds = new List<string>();
         public List<ModeBest> bestScores = new List<ModeBest>();
         public bool hapticsEnabled = true;
+        public bool soundEnabled = true;
         public bool musicEnabled = true;
         public AffinityResult lastAffinity;
     }

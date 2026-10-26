@@ -15,8 +15,8 @@ namespace Quiz29N.Editor
     /// <summary>
     /// Generates the assets that are not hand-written: panel settings, the six party definitions, catalog,
     /// config and the Main scene, plus player settings and the Test Framework package. Runs automatically
-    /// the first time the project is opened (when the scene is missing) and from the "Quiz 29N" menu.
-    /// Existing assets are never overwritten.
+    /// the first time the project is opened (when the scene is missing), when the scene still uses a UIDocument,
+    /// and from the "Quiz 29N" menu. Existing assets are never overwritten.
     /// </summary>
     [InitializeOnLoad]
     public static class ProjectSetup
@@ -36,23 +36,25 @@ namespace Quiz29N.Editor
 
         // Reference colors from the design doc. Hex values are approximate until each party's press kit
         // confirms them; edit the assets, not this table. Text colors chosen for WCAG AA contrast.
-        static readonly (string id, string name, string brand, string text, bool shadow)[] Parties =
+        static readonly (string id, string name, string brand, string text, bool shadow, bool ran2023)[] Parties =
         {
-            ("pp", "PP", "#1D84CE", "#FFFFFF", true),               // Neither white (4.0:1) nor dark text reaches AA: white + shadow.
-            ("psoe", "PSOE", "#E30613", "#FFFFFF", false),          // 4.9:1
-            ("vox", "VOX", "#63BE21", "#18181B", false),            // 7.5:1
-            ("fa", "Frente Amplio", "#F03C00", "#18181B", false),   // 4.5:1; white would be 3.9:1
-            ("podemos", "Podemos", "#6B2D6F", "#FFFFFF", false),    // 9.4:1
-            ("salf", "SALF", "#785A46", "#FFFFFF", false),          // 6.3:1
+            ("pp", "PP", "#1D84CE", "#FFFFFF", true, true),               // Neither white (4.0:1) nor dark text reaches AA: white + shadow.
+            ("psoe", "PSOE", "#E30613", "#FFFFFF", false, true),          // 4.9:1
+            ("vox", "VOX", "#63BE21", "#18181B", false, true),            // 7.5:1
+            ("fa", "Frente Amplio", "#F03C00", "#18181B", false, true),   // 4.5:1; white would be 3.9:1
+            ("podemos", "Podemos", "#6B2D6F", "#FFFFFF", false, true),    // 9.4:1
+            ("salf", "SALF", "#785A46", "#FFFFFF", false, false),         // 6.3:1; founded in 2024, not in the 2023 general election
         };
 
         static ProjectSetup()
         {
             EditorApplication.delayCall += () =>
             {
-                if (EditorApplication.isPlayingOrWillChangePlaymode || File.Exists(ScenePath))
+                if (EditorApplication.isPlayingOrWillChangePlaymode)
                     return;
-                Run();
+                // First open (no scene yet) or a scene from before the switch to PanelRenderer.
+                if (!File.Exists(ScenePath) || File.ReadAllText(ScenePath).Contains("UnityEngine.UIElements.UIDocument"))
+                    Run();
             };
         }
 
@@ -63,10 +65,21 @@ namespace Quiz29N.Editor
             EnsureFolder(PartiesDir);
             EnsureFolder(ScenesDir);
 
-            var panelSettings = CreatePanelSettings();
-            var catalog = CreateCatalog();
-            var config = LoadOrCreate<QuizConfig>(ConfigPath);
-            CreateScene(panelSettings, catalog, config);
+            CreatePanelSettings();
+            CreateCatalog();
+            LoadOrCreate<QuizConfig>(ConfigPath);
+            // Write the new assets to disk and reload them, so the scene stores references to persisted
+            // assets. Wiring the in-memory instances right after CreateAsset left them as {fileID: 0}.
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
+            var panelSettings = AssetDatabase.LoadAssetAtPath<PanelSettings>(PanelSettingsPath);
+            var catalog = AssetDatabase.LoadAssetAtPath<PartyCatalog>(CatalogPath);
+            var config = AssetDatabase.LoadAssetAtPath<QuizConfig>(ConfigPath);
+
+            if (File.Exists(ScenePath))
+                RepairScene(panelSettings, catalog, config);
+            else
+                CreateScene(panelSettings, catalog, config);
             ConfigurePlayer();
             AssetDatabase.SaveAssets();
             InstallTestFramework();
@@ -124,6 +137,7 @@ namespace Quiz29N.Editor
                     party.brandColor = Hex(p.brand);
                     party.textColor = Hex(p.text);
                     party.textShadow = p.shadow;
+                    party.ranInGeneral2023 = p.ran2023;
                     AssetDatabase.CreateAsset(party, path);
                 }
                 if (catalog.Find(p.id) == null)
@@ -150,16 +164,93 @@ namespace Quiz29N.Editor
             cameraObject.tag = "MainCamera";
 
             var appObject = new GameObject("App");
-            var document = appObject.AddComponent<UIDocument>();
-            document.panelSettings = panelSettings;
+            appObject.AddComponent<PanelRenderer>();
             var controller = appObject.AddComponent<AppController>();
-            var serialized = new SerializedObject(controller);
-            serialized.FindProperty("catalog").objectReferenceValue = catalog;
-            serialized.FindProperty("config").objectReferenceValue = config;
-            serialized.ApplyModifiedPropertiesWithoutUndo();
+            WireApp(controller, panelSettings, catalog, config);
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
+        }
+
+        /// <summary>
+        /// Updates App in an existing scene: swaps a UIDocument for a PanelRenderer and fills empty references.
+        /// Set references are kept.
+        /// </summary>
+        static void RepairScene(PanelSettings panelSettings, PartyCatalog catalog, QuizConfig config)
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode)
+                return;
+
+            var scene = SceneManager.GetSceneByPath(ScenePath);
+            if (!scene.isLoaded)
+            {
+                if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+                    return;
+                scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            }
+
+            var changed = false;
+            foreach (var root in scene.GetRootGameObjects())
+            foreach (var controller in root.GetComponentsInChildren<AppController>(true))
+                changed |= WireApp(controller, panelSettings, catalog, config);
+
+            if (changed)
+            {
+                EditorSceneManager.MarkSceneDirty(scene);
+                EditorSceneManager.SaveScene(scene);
+                Debug.Log("[Quiz 29N] Escena Main actualizada: PanelRenderer y referencias vacías.");
+            }
+        }
+
+        /// <summary>
+        /// Makes sure App renders through a PanelRenderer and assigns panel settings, catalog and config only where
+        /// they are missing. Returns true if anything changed.
+        /// </summary>
+        static bool WireApp(AppController controller, PanelSettings panelSettings, PartyCatalog catalog, QuizConfig config)
+        {
+            var changed = false;
+            var renderer = controller.GetComponent<PanelRenderer>();
+
+            // Scenes made before the switch to PanelRenderer carry a UIDocument: replace it, keeping its panel settings.
+            var document = controller.GetComponent<UIDocument>();
+            if (document != null)
+            {
+                var documentSettings = document.panelSettings;
+                Object.DestroyImmediate(document);
+                if (renderer == null)
+                    renderer = controller.gameObject.AddComponent<PanelRenderer>();
+                if (renderer.panelSettings == null)
+                    renderer.panelSettings = documentSettings;
+                changed = true;
+            }
+
+            if (renderer == null)
+            {
+                renderer = controller.gameObject.AddComponent<PanelRenderer>();
+                changed = true;
+            }
+
+            if (renderer.panelSettings == null)
+            {
+                renderer.panelSettings = panelSettings;
+                changed = true;
+            }
+            if (changed)
+                EditorUtility.SetDirty(renderer);
+
+            var serialized = new SerializedObject(controller);
+            changed |= AssignIfEmpty(serialized.FindProperty("catalog"), catalog);
+            changed |= AssignIfEmpty(serialized.FindProperty("config"), config);
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            return changed;
+        }
+
+        static bool AssignIfEmpty(SerializedProperty property, Object value)
+        {
+            if (property.objectReferenceValue != null)
+                return false;
+            property.objectReferenceValue = value;
+            return true;
         }
 
         static void ConfigurePlayer()

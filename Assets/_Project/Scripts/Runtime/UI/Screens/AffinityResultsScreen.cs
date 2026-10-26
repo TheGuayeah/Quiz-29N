@@ -20,7 +20,12 @@ namespace Quiz29N.UI.Screens
             var percents = session.PercentByParty();
 
             var chart = new HexRadarChart();
-            chart.SetData(app.PartyOrder.Select(p => new HexRadarChart.Axis(p.displayName, percents[p.id], p.brandColor)));
+            // Design decision (Docs/Diseno.md): the radar ignores the session's random order and always uses
+            // radarPartyOrder, clockwise from the upper-right vertex (PP, VOX and SALF on the right half).
+            var fixedOrder = app.Config.radarPartyOrder;
+            var axisOrder = fixedOrder.Select(id => app.Catalog.Find(id)).Where(p => p != null && percents.ContainsKey(p.id))
+                .Concat(app.ProposalParties.Where(p => !fixedOrder.Contains(p.id)));
+            chart.SetData(axisOrder.Select(p => new HexRadarChart.Axis(p, percents[p.id])));
             Details.Add(chart);
             AddNote("Coincidencias con propuestas concretas, no una recomendación de voto. " +
                     "Este resultado solo se guarda en tu dispositivo.");
@@ -32,14 +37,17 @@ namespace Quiz29N.UI.Screens
                 if (round.Choice == null)
                     AddLine($"{topic}: ninguna");
                 else
-                    AddLine($"{topic}: {Ui.PartyName(app.Catalog, round.Choice.partyId)} — «{round.Choice.blindText}»");
+                {
+                    AddRichLine($"{topic}:", Chip(round.Choice.partyId));
+                    AddNote($"«{round.Choice.blindText}»");
+                }
             }
 
             app.Store.Data.lastAffinity = new AffinityResult
             {
                 date = DateTime.Now.ToString("yyyy-MM-dd"),
-                partyIds = app.PartyOrder.Select(p => p.id).ToList(),
-                percents = app.PartyOrder.Select(p => percents[p.id]).ToList(),
+                partyIds = app.ProposalParties.Select(p => p.id).ToList(),
+                percents = app.ProposalParties.Select(p => percents[p.id]).ToList(),
             };
             app.Store.Save();
         }

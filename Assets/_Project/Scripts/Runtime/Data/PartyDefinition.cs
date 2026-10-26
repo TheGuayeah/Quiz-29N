@@ -27,7 +27,16 @@ namespace Quiz29N.Data
         [Tooltip("Official logo from the press kit, unmodified. Leave empty until the kit is available.")]
         public Sprite logo;
 
-        [Tooltip("Link to the official program PDF.")]
+        [Tooltip("Link to the official program PDF for the 29N general election.")]
         public string programUrl;
+
+        [Tooltip("Whether the party ran in the 2023 general election (its parties may have run inside another list).")]
+        public bool ranInGeneral2023 = true;
+
+        [Tooltip("Link to the program for the 2023 general election (source for Hipocresía). Empty if pending.")]
+        public string program2023Url;
+
+        [Tooltip("Link to the official program for the 2024 European election (source for Hipocresía). Empty if pending or none.")]
+        public string europeanProgramUrl;
     }
 }

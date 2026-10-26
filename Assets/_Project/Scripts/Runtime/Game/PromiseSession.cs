@@ -22,6 +22,12 @@ namespace Quiz29N.Game
             }
 
             public int Total => Fulfilled + Broken + Partial;
+
+            /// <summary>
+            /// Honesty degree, 0–100: kept promises (or coherent votes) count fully, partial ones half,
+            /// over the promises shown in this game. 0 when the party had none.
+            /// </summary>
+            public float HonestyPercent => Total == 0 ? 0f : (Fulfilled + Partial * 0.5f) * 100f / Total;
         }
 
         public readonly IReadOnlyList<PastPromise> Rounds;

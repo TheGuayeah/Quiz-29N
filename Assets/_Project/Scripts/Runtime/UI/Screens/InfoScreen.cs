@@ -1,3 +1,4 @@
+using Quiz29N.Data;
 using UnityEngine.UIElements;
 
 namespace Quiz29N.UI.Screens
@@ -41,10 +42,30 @@ namespace Quiz29N.UI.Screens
         void Section(string text) => body.Add(Ui.MakeLabel(text, "info__section"));
         void Paragraph(string text) => body.Add(Ui.MakeLabel(text, "info__text"));
 
+        /// <summary>Closing clarification, set apart from the list above it, one label per paragraph.</summary>
+        void Note(params string[] paragraphs)
+        {
+            for (var i = 0; i < paragraphs.Length; i++)
+                body.Add(Ui.MakeLabel(paragraphs[i], "info__text", i == 0 ? "info__note" : "info__note-paragraph"));
+        }
+
         void Link(string text, string url)
         {
             if (!string.IsNullOrEmpty(url))
                 body.Add(Ui.MakeButton(text, () => Ui.OpenUrl(url), "link-button", "link-button--left"));
+        }
+
+        /// <summary>A party chip followed by a value: text, or a link button when <paramref name="url"/> is set.</summary>
+        void PartyRow(PartyDefinition party, string value, string url = null)
+        {
+            var row = new VisualElement();
+            row.AddToClassList("info__party-row");
+            row.Add(Ui.MakePartyChip(party));
+            if (string.IsNullOrEmpty(url))
+                row.Add(Ui.MakeLabel(value, "info__party-value"));
+            else
+                row.Add(Ui.MakeButton(value, () => Ui.OpenUrl(url), "link-button", "link-button--left", "info__party-link"));
+            body.Add(row);
         }
 
         void BuildLegal()
@@ -57,7 +78,8 @@ namespace Quiz29N.UI.Screens
             Paragraph("El resultado del modo Afinidad se calcula y se guarda solo en tu dispositivo. Nunca se envía, se agrega ni se publica.");
             Section("MARCAS Y TEXTOS");
             Paragraph("Los logos y colores de los partidos son marcas de sus titulares. Se usan solo para identificar a cada partido, sin modificarlos.");
-            Paragraph("Las propuestas son resúmenes fieles de los programas electorales, con un extracto breve y enlace a la fuente original (derecho de cita). " +
+            Paragraph("Las propuestas son resúmenes fieles de los programas electorales (o de declaraciones públicas, para el partido sin programa), " +
+                      "con un extracto breve y enlace a la fuente original (derecho de cita). " +
                       "El juego no reproduce los programas completos.");
         }
 
@@ -65,6 +87,9 @@ namespace Quiz29N.UI.Screens
         {
             Section("CÓMO SE ELIGEN LAS PROPUESTAS");
             Paragraph("Solo se usan los programas estatales de cada partido para las elecciones generales del 29 de noviembre de 2026.");
+            Paragraph("SALF no ha publicado programa estatal ni europeo. Mientras no lo publique, sus propuestas salen de declaraciones públicas " +
+                      "de su líder o de un portavoz oficial: medidas concretas, con la fecha y el enlace a la publicación original. " +
+                      "Al revelar se indica «Declaración pública», con el autor y la fecha, en lugar del programa y la página.");
             Paragraph("Cada propuesta se redacta a ciegas: sin nombres de partidos, líderes, eslóganes ni menciones a rivales, " +
                       "en infinitivo y sin adjetivos que no estén en el original. Las cifras y plazos se mantienen.");
             Paragraph("Una segunda persona, idealmente de sensibilidad política distinta, compara cada propuesta con el original. " +
@@ -76,11 +101,19 @@ namespace Quiz29N.UI.Screens
 
             Section("PROPUESTAS VERIFICADAS POR PARTIDO");
             foreach (var party in App.PartyOrder)
-                Paragraph($"{party.displayName}: {App.Content.CountProposals(party.id)}");
+                PartyRow(party, App.Content.CountProposals(party.id).ToString());
             if (App.Content.IsSample)
                 Paragraph("Ahora mismo el juego usa datos de prueba: las propuestas no son reales.");
 
             Section("HIPOCRESÍA");
+            Paragraph("Las promesas salen de los programas de las generales de 2023, para los partidos que se presentaron, " +
+                      "y de los programas europeos de 2024. En 2023, los partidos del Frente Amplio y Podemos se presentaron dentro de Sumar, " +
+                      "así que para ellos se usa el programa de Sumar de 2023.");
+            Paragraph("También se usan declaraciones públicas con hemeroteca verificable: compromisos concretos del candidato, el líder " +
+                      "o un portavoz oficial, hechos desde la campaña de 2023, con la grabación, la transcripción o una cita literal como fuente " +
+                      "y en su contexto. Todos los partidos tienen el mismo número de declaraciones, y al revelar se indica si la promesa " +
+                      "viene del programa o de una declaración.");
+            Paragraph("SALF no existía en 2023 y no publicó programa para las europeas de 2024, así que sus promesas son solo declaraciones.");
             Paragraph("Cada promesa necesita dos fuentes: la original y la del veredicto. En las rondas de voto, la fuente es el registro oficial " +
                       "de votaciones y solo se usan votaciones de texto final o de totalidad, nunca enmiendas sueltas.");
             Paragraph("Los historiales no son comparables: no todos los partidos han gobernado, y algunos no tienen escaños en el Congreso. " +
@@ -93,15 +126,41 @@ namespace Quiz29N.UI.Screens
 
         void BuildCredits()
         {
-            Section("PROGRAMAS ELECTORALES");
+            Section("PROGRAMAS · GENERALES 29N");
+            foreach (var party in App.PartyOrder)
+                ProgramRow(party, party.programUrl, "Pendiente de publicación");
+
+            // Past elections: an empty link means no official program was found, not that it is pending.
+            Section("PROGRAMAS · GENERALES 2023");
             foreach (var party in App.PartyOrder)
             {
-                if (string.IsNullOrEmpty(party.programUrl))
-                    Paragraph($"{party.displayName}: programa pendiente de publicación");
+                if (party.ranInGeneral2023)
+                    ProgramRow(party, party.program2023Url, "Programa oficial no localizado");
                 else
-                    Link($"{party.displayName}: programa oficial", party.programUrl);
+                    PartyRow(party, "No se presentó");
             }
-            Paragraph("El Frente Amplio y Podemos concurren juntos en Canarias y la Comunitat Valenciana; el juego usa solo los programas estatales.");
+
+            Section("PROGRAMAS · EUROPEAS 2024");
+            foreach (var party in App.PartyOrder)
+                ProgramRow(party, party.europeanProgramUrl, "Programa oficial no localizado");
+
+            Note("Las propuestas salen de los programas estatales de las generales del 29N. Las de SALF, mientras no publique programa, " +
+                 "salen de declaraciones públicas de su líder o de un portavoz oficial, cada una enlazada a su publicación original.",
+                 "Las promesas de Hipocresía salen de los programas de las generales de 2023, para los partidos que se presentaron, " +
+                 "de los programas europeos de 2024 y de declaraciones públicas con hemeroteca verificable, cada una con su fuente.",
+                 "En 2023, los partidos del Frente Amplio y Podemos se presentaron dentro de Sumar: para ellos se usa el programa de Sumar de 2023.",
+                 "SALF se presentó a las europeas de 2024 como agrupación de electores y no se ha localizado ningún programa publicado. " +
+                 "Por eso, sus promesas son solo declaraciones públicas.",
+                 "El Frente Amplio y Podemos concurren juntos en Canarias y la Comunitat Valenciana; el juego no usa esos programas " +
+                 "conjuntos ni los autonómicos.");
+        }
+
+        void ProgramRow(PartyDefinition party, string url, string missingText)
+        {
+            if (string.IsNullOrEmpty(url))
+                PartyRow(party, missingText);
+            else
+                PartyRow(party, "Programa oficial", url);
         }
     }
 }

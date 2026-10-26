@@ -20,11 +20,11 @@ namespace Quiz29N.UI.Screens
             AddLine(isNewBest ? "¡Nuevo récord!" : $"Récord: {app.Store.BestScore(mode)} puntos");
 
             AddSection("ACIERTOS POR PARTIDO");
-            foreach (var party in app.PartyOrder)
+            foreach (var party in app.ProposalParties)
             {
                 var shown = session.ShownFor(party.id);
                 if (shown > 0)
-                    AddLine($"{party.displayName}: {session.HitsFor(party.id)}/{shown}");
+                    AddPartyLine(party, $"{session.HitsFor(party.id)}/{shown}");
             }
 
             AddSection("CONFUSIONES");
@@ -34,7 +34,7 @@ namespace Quiz29N.UI.Screens
             foreach (var pair in pairs)
             {
                 var times = pair.Count == 1 ? "1 vez" : $"{pair.Count} veces";
-                AddLine($"Confundiste {Ui.PartyName(app.Catalog, pair.PartyA)} con {Ui.PartyName(app.Catalog, pair.PartyB)} {times}");
+                AddRichLine("Confundiste", Chip(pair.PartyA), "con", Chip(pair.PartyB), times);
             }
         }
 

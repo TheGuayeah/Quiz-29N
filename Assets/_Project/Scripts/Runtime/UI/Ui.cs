@@ -54,6 +54,29 @@ namespace Quiz29N.UI
         public static string PartyName(PartyCatalog catalog, string partyId) =>
             catalog.Find(partyId)?.displayName ?? partyId;
 
+        /// <summary>
+        /// Party tag in brand colors with the name in text, so color is never the only cue. No logo, so every chip
+        /// has the same layout; <paramref name="compact"/> is the smaller size used by the radar.
+        /// </summary>
+        public static VisualElement MakePartyChip(PartyDefinition party, bool compact = false)
+        {
+            var chip = new VisualElement();
+            chip.AddToClassList("party-chip");
+            chip.EnableInClassList("party-chip--compact", compact);
+            chip.style.backgroundColor = party.brandColor;
+
+            // Same text for every chip: white with a shadow (.party-chip__name), so it reads on all six brand colors.
+            chip.Add(MakeLabel(party.displayName.ToUpperInvariant(), "party-chip__name"));
+            return chip;
+        }
+
+        /// <summary>Chip for a party id; plain text if the id is not in the catalog.</summary>
+        public static VisualElement MakePartyChip(PartyCatalog catalog, string partyId)
+        {
+            var party = catalog.Find(partyId);
+            return party != null ? MakePartyChip(party) : MakeLabel(partyId, "results__line");
+        }
+
         public static void OpenUrl(string url)
         {
             if (!string.IsNullOrEmpty(url))
