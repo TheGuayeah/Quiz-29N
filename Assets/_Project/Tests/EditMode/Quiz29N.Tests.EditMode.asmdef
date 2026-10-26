@@ -1,0 +1,30 @@
+{
+    "name": "Quiz29N.Tests.EditMode",
+    "rootNamespace": "Quiz29N.Tests",
+    "references": [
+        "Quiz29N.Runtime",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "QUIZ29N_TEST_FRAMEWORK"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.unity.test-framework",
+            "expression": "1.0.0",
+            "define": "QUIZ29N_TEST_FRAMEWORK"
+        }
+    ],
+    "noEngineReferences": false
+}

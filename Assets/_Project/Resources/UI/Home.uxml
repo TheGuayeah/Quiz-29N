@@ -1,0 +1,35 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <ui:ScrollView name="home" class="screen screen--home" mode="Vertical">
+        <ui:Label name="sample-banner" class="sample-banner" text="DATOS DE PRUEBA · LAS PROPUESTAS NO SON REALES" />
+        <ui:VisualElement class="home__title-block">
+            <ui:Label class="ribbon" text="ELECCIONES GENERALES 29N" />
+            <ui:Label class="title" text="¿DE QUIÉN ES LA &lt;color=#F4C430&gt;PROPUESTA&lt;/color&gt;?" />
+            <ui:Label class="subtitle" text="Lee la propuesta y adivina qué partido la firma." />
+        </ui:VisualElement>
+        <ui:VisualElement class="home__modes">
+            <ui:Button name="mode-classic" class="mode-button">
+                <ui:Label class="mode-button__name" text="CLÁSICO" />
+                <ui:Label class="mode-button__desc" text="12 propuestas al azar, sin tiempo" />
+            </ui:Button>
+            <ui:Button name="mode-topic" class="mode-button">
+                <ui:Label class="mode-button__name" text="POR TEMA" />
+                <ui:Label class="mode-button__desc" text="12 propuestas del tema que elijas" />
+            </ui:Button>
+            <ui:Button name="mode-affinity" class="mode-button">
+                <ui:Label class="mode-button__name" text="AFINIDAD" />
+                <ui:Label class="mode-button__desc" text="Elige propuestas a ciegas y mira con quién coincides" />
+            </ui:Button>
+            <ui:Button name="mode-hypocrisy" class="mode-button">
+                <ui:Label class="mode-button__name" text="HIPOCRESÍA" />
+                <ui:Label class="mode-button__desc" text="¿Cumplieron lo que prometieron?" />
+            </ui:Button>
+        </ui:VisualElement>
+        <ui:Button name="legal" class="btn btn--legal" text="INFORMACIÓN LEGAL Y PRIVACIDAD" />
+        <ui:VisualElement class="home__footer">
+            <ui:Button name="methodology" class="link-button" text="Metodología" />
+            <ui:Button name="credits" class="link-button" text="Fuentes y créditos" />
+        </ui:VisualElement>
+        <ui:Toggle name="haptics" class="toggle" label="Vibración" />
+        <ui:Label class="disclaimer" text="Juego independiente, sin afiliación con ningún partido. No recomienda voto." />
+    </ui:ScrollView>
+</ui:UXML>

@@ -1,0 +1,32 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <ui:VisualElement name="promise" class="screen screen--game">
+        <ui:VisualElement class="hud">
+            <ui:Button name="back" class="btn btn--small btn--ghost" text="SALIR" />
+            <ui:Label name="progress" class="hud__item" text="1/18" />
+            <ui:Label name="hits" class="hud__item" text="0 ACIERTOS" />
+        </ui:VisualElement>
+        <ui:ScrollView class="card-scroll">
+            <ui:VisualElement name="card" class="card">
+                <ui:Label name="kind" class="chip" text="PROMESA" />
+                <ui:Label name="who" class="card__party" text="PARTIDO" />
+                <ui:Label name="text" class="card__text" text="" />
+                <ui:Label name="made-on" class="card__page" text="" />
+                <ui:Label name="vote" class="card__excerpt" text="" />
+                <ui:VisualElement name="reveal" class="card__back">
+                    <ui:Label name="verdict" class="card__verdict" text="" />
+                    <ui:Label name="group-vote" class="card__page" text="" />
+                    <ui:VisualElement class="card__links">
+                        <ui:Button name="promise-source" class="btn btn--small btn--ghost" text="FUENTE DE LA PROMESA" />
+                        <ui:Button name="verdict-source" class="btn btn--small" text="FUENTE DEL VEREDICTO" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:ScrollView>
+        <ui:VisualElement name="verdicts" class="verdict-grid">
+            <ui:Button name="verdict-fulfilled" class="verdict-button" text="CUMPLIDA" />
+            <ui:Button name="verdict-broken" class="verdict-button" text="NO CUMPLIDA" />
+            <ui:Button name="verdict-partial" class="verdict-button" text="A MEDIAS" />
+        </ui:VisualElement>
+        <ui:Button name="next" class="btn btn--action" text="SIGUIENTE" />
+    </ui:VisualElement>
+</ui:UXML>

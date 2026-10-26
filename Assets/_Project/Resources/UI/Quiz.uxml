@@ -1,0 +1,13 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <ui:VisualElement name="quiz" class="screen screen--game">
+        <ui:VisualElement class="hud">
+            <ui:Button name="back" class="btn btn--small btn--ghost" text="SALIR" />
+            <ui:Label name="progress" class="hud__item" text="1/12" />
+            <ui:Label name="score" class="hud__item" text="0 PTS" />
+            <ui:Label name="streak" class="hud__item" text="RACHA 0" />
+        </ui:VisualElement>
+        <ui:VisualElement name="card-slot" class="card-slot" />
+        <ui:VisualElement name="party-grid" class="party-grid" />
+        <ui:Button name="next" class="btn btn--action" text="SIGUIENTE" />
+    </ui:VisualElement>
+</ui:UXML>

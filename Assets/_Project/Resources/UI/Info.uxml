@@ -1,0 +1,9 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <ui:VisualElement name="info" class="screen">
+        <ui:VisualElement class="hud">
+            <ui:Button name="back" class="btn btn--small btn--ghost" text="VOLVER" />
+        </ui:VisualElement>
+        <ui:Label name="title" class="title title--small" text="" />
+        <ui:ScrollView name="body" class="info__body" />
+    </ui:VisualElement>
+</ui:UXML>

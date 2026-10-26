@@ -1,0 +1,14 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <ui:VisualElement name="results" class="screen">
+        <ui:VisualElement class="hud">
+            <ui:Button name="back" class="btn btn--small btn--ghost" text="INICIO" />
+        </ui:VisualElement>
+        <ui:Label name="title" class="title title--small" text="RESULTADO" />
+        <ui:ScrollView name="details" class="results__details" />
+        <ui:VisualElement class="results__actions">
+            <ui:Button name="share" class="btn btn--small" text="COMPARTIR" />
+            <ui:Button name="again" class="btn btn--action" text="JUGAR OTRA" />
+        </ui:VisualElement>
+        <ui:Label name="toast" class="toast" text="Copiado al portapapeles" />
+    </ui:VisualElement>
+</ui:UXML>

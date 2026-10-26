@@ -1,0 +1,9 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <ui:VisualElement name="topic-select" class="screen">
+        <ui:VisualElement class="hud">
+            <ui:Button name="back" class="btn btn--small btn--ghost" text="VOLVER" />
+        </ui:VisualElement>
+        <ui:Label class="title title--small" text="ELIGE UN &lt;color=#F4C430&gt;TEMA&lt;/color&gt;" />
+        <ui:ScrollView name="topics" class="topic-list" />
+    </ui:VisualElement>
+</ui:UXML>
