@@ -35,15 +35,15 @@ namespace Quiz29N.Editor
         static AddRequest addRequest;
 
         // Reference colors from the design doc. Hex values are approximate until each party's press kit
-        // confirms them; edit the assets, not this table. Text colors chosen for WCAG AA contrast.
-        static readonly (string id, string name, string brand, string text, bool shadow, bool ran2023)[] Parties =
+        // confirms them; edit the assets, not this table. Party names are always white with a shadow (USS).
+        static readonly (string id, string name, string brand, bool ran2023)[] Parties =
         {
-            ("pp", "PP", "#1D84CE", "#FFFFFF", true, true),               // Neither white (4.0:1) nor dark text reaches AA: white + shadow.
-            ("psoe", "PSOE", "#E30613", "#FFFFFF", false, true),          // 4.9:1
-            ("vox", "VOX", "#63BE21", "#18181B", false, true),            // 7.5:1
-            ("fa", "Frente Amplio", "#F03C00", "#18181B", false, true),   // 4.5:1; white would be 3.9:1
-            ("podemos", "Podemos", "#6B2D6F", "#FFFFFF", false, true),    // 9.4:1
-            ("salf", "SALF", "#785A46", "#FFFFFF", false, false),         // 6.3:1; founded in 2024, not in the 2023 general election
+            ("pp", "PP", "#1D84CE", true),
+            ("psoe", "PSOE", "#E30613", true),
+            ("vox", "VOX", "#63BE21", true),
+            ("fa", "Frente Amplio", "#F03C00", true),
+            ("podemos", "Podemos", "#6B2D6F", true),
+            ("salf", "SALF", "#785A46", false),   // Founded in 2024, not in the 2023 general election
         };
 
         static ProjectSetup()
@@ -135,8 +135,6 @@ namespace Quiz29N.Editor
                     party.id = p.id;
                     party.displayName = p.name;
                     party.brandColor = Hex(p.brand);
-                    party.textColor = Hex(p.text);
-                    party.textShadow = p.shadow;
                     party.ranInGeneral2023 = p.ran2023;
                     AssetDatabase.CreateAsset(party, path);
                 }

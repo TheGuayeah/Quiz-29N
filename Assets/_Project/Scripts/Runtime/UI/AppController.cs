@@ -178,6 +178,10 @@ namespace Quiz29N.UI
         public void StartHypocrisy() =>
             Show(new PromiseScreen(this, new PromiseSession(Content.Promises, PartyIds, config.promisesPerParty, Rng)));
 
+        /// <summary>Every visit starts at zero: the seats are never saved or preloaded.</summary>
+        public void StartBarometer() =>
+            Show(new BarometerScreen(this, new BarometerSession(PartyIds, config.barometerOtherParties), BarometerScreen.Step.Seats));
+
         public void ShowInfo(InfoScreen.Page page) => Show(new InfoScreen(this, page));
     }
 }

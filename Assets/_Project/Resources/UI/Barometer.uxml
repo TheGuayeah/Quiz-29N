@@ -1,0 +1,16 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <ui:VisualElement name="barometer" class="screen screen--game">
+        <ui:VisualElement class="hud">
+            <ui:Button name="back" class="btn btn--small btn--ghost" text="SALIR" />
+        </ui:VisualElement>
+        <ui:Label name="heading" class="title barometer__title" text="TU 29N" />
+        <ui:Label name="subheading" class="subtitle barometer__subtitle" text="" />
+        <ui:ScrollView name="body" class="barometer__body" mode="Vertical" horizontal-scroller-visibility="Hidden" />
+        <ui:Label name="status" class="barometer__status" text="" />
+        <ui:Label name="note" class="barometer__note" text="" />
+        <ui:VisualElement class="barometer__nav">
+            <ui:Button name="prev" class="btn btn--ghost barometer__nav-button" text="INICIO" />
+            <ui:Button name="next" class="btn barometer__nav-button" text="HEMICICLO" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

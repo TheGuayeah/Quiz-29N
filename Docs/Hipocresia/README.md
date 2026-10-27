@@ -2,9 +2,9 @@
 
 `promesas_borrador.json` reúne candidatas sacadas de los programas de las generales de 2023 y de declaraciones públicas con hemeroteca verificable (`sourceType: statement`). Las reglas de las declaraciones están en `Docs/Diseno.md`. Todas están en `status: draft`. Nada de este archivo entra en el juego hasta que pase la doble revisión de `Docs/Diseno.md`. Al aprobarse, cada promesa se copia a `Assets/StreamingAssets/content/promises.json` sin los campos de revisión (`programPage`, `excerpt`, `review`) y con `status: verified`.
 
-**Probarlas en el juego.** Con `QuizConfig.previewDraftPromises` activado (lo está ahora), el Editor de Unity juega Hipocresía con este borrador en lugar de `promises.json`. Acepta las entradas sin verificar y las que aún no tienen alguna fuente, y avisa en la consola. La portada y cada ronda indican que es un borrador. Las builds lo ignoran siempre. Desactívalo para volver a los datos de ejemplo.
+**Probarlas en el juego.** Con `QuizConfig.previewDraftPromises` activado (lo está ahora), el Editor de Unity juega Hipocresía con este borrador en lugar de `promises.json`. Acepta las entradas sin verificar y las que aún no tienen alguna fuente, y avisa en la consola. Cada ronda indica que es un borrador. Las builds lo ignoran siempre. Desactívalo para volver a los datos de ejemplo.
 
-Las promesas salen del texto de los programas oficiales. Los veredictos de las rondas de voto proceden de crónicas de prensa y aún hay que enlazarlos al registro oficial de votaciones del Congreso (`voteUrl`). Cada entrada tiene un campo `review` que dice qué falta comprobar.
+Las promesas salen del texto de los programas oficiales. Los veredictos de las rondas de voto proceden de crónicas de prensa y aún hay que enlazarlos al registro oficial de votaciones del Congreso (`voteUrl`). Cada entrada tiene un campo `review` que dice qué falta comprobar. Las «a medias» llevan además `verdictNote`, la aclaración que se ve bajo el veredicto (qué se cumplió y qué no); es provisional, como el veredicto.
 
 ## Balance actual
 

@@ -18,9 +18,6 @@ namespace Quiz29N.Content
         [Tooltip("Form or page to report a proposal. The proposal id is appended as ?id=. Empty hides the button.")]
         public string reportUrl = "";
 
-        [Tooltip("Public link of the game, used when sharing results.")]
-        public string shareUrl = "";
-
         [Tooltip("Public corrections log. Empty hides the link.")]
         public string correctionsUrl = "";
 
@@ -30,7 +27,7 @@ namespace Quiz29N.Content
         [Tooltip("Proposal ids remembered to avoid repeats in the next games (about 5 games).")]
         public int recentHistorySize = 60;
 
-        [Header("Afinidad")]
+        [Header("A ciegas (Afinidad)")]
         [Tooltip("Blind options per party in each question. Design: 3 per party, 18 cards.")]
         public int affinityOptionsPerParty = 3;
 
@@ -51,6 +48,18 @@ namespace Quiz29N.Content
         [Tooltip("Tie-break order of the Hipocresía chart (rows go from most to least honest): current weight in the " +
                  "Congreso, largest first. Parties missing from the list go last. Design decision, see Docs/Diseno.md.")]
         public List<string> promiseChartPartyOrder = new List<string> { "pp", "psoe", "vox", "fa", "podemos", "salf" };
+
+        [Header("Barómetro")]
+        [Tooltip("Parties grouped in \"Otros\" (in gray, no party colors). Split mode lets the player set each one.")]
+        public List<string> barometerOtherParties = new List<string> { "ERC", "Junts", "PNV", "EH Bildu", "BNG", "CC", "UPN" };
+
+        // Design: PP, VOX and SALF always on the right; the rest, with "otros" in the middle, on the left.
+        [Tooltip("Hemicycle, left half, from the far left to the middle. \"otros\" is the gray group. Parties missing " +
+                 "from both lists are added here before \"otros\". Design decision, see Docs/Diseno.md.")]
+        public List<string> hemicycleLeftOrder = new List<string> { "podemos", "fa", "psoe", "otros" };
+
+        [Tooltip("Hemicycle, right half, from the middle to the far right.")]
+        public List<string> hemicycleRightOrder = new List<string> { "pp", "vox", "salf" };
 
         [Header("Pruebas (solo Editor)")]
         [Tooltip("Plays Hipocresía with the real draft promises in Docs/Hipocresia/promesas_borrador.json instead of " +

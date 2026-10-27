@@ -18,12 +18,6 @@ namespace Quiz29N.Data
         [Tooltip("Button background.")]
         public Color brandColor = Color.gray;
 
-        [Tooltip("Button text color. Must reach WCAG AA contrast against brandColor.")]
-        public Color textColor = Color.white;
-
-        [Tooltip("Adds a text shadow when the brand color does not reach AA contrast with any text color.")]
-        public bool textShadow;
-
         [Tooltip("Official logo from the press kit, unmodified. Leave empty until the kit is available.")]
         public Sprite logo;
 

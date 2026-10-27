@@ -30,8 +30,6 @@ namespace Quiz29N.UI
             Root = new Button(() => onClick(this));
             Root.AddToClassList("party-button");
             Root.style.backgroundColor = party.brandColor;
-            if (party.textShadow)
-                Root.AddToClassList("party-button--shadow");
 
             var logo = new VisualElement();
             logo.AddToClassList("party-button__logo");
@@ -46,9 +44,8 @@ namespace Quiz29N.UI
             }
             Root.Add(logo);
 
-            var name = Ui.MakeLabel(party.displayName.ToUpperInvariant(), "party-button__name");
-            name.style.color = party.textColor;
-            Root.Add(name);
+            // Same text for all six: white with a shadow (.party-button__name), like the party chips.
+            Root.Add(Ui.MakeLabel(party.displayName.ToUpperInvariant(), "party-button__name"));
 
             badge = new VisualElement();
             badge.AddToClassList("party-button__badge");

@@ -1,4 +1,5 @@
 using Quiz29N.Game;
+using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace Quiz29N.UI
@@ -32,11 +33,13 @@ namespace Quiz29N.UI
                     return true;
 
                 case GameMode.Affinity:
-                    // Hexagon with a radar shape inside, like the Afinidad result chart.
-                    p.MoveTo(V(12, 2.5f)); p.LineTo(V(20.5f, 7.25f)); p.LineTo(V(20.5f, 16.75f));
-                    p.LineTo(V(12, 21.5f)); p.LineTo(V(3.5f, 16.75f)); p.LineTo(V(3.5f, 7.25f)); p.ClosePath();
-                    p.MoveTo(V(12, 6.5f)); p.LineTo(V(17, 10)); p.LineTo(V(14.5f, 15.5f));
-                    p.LineTo(V(12, 14)); p.LineTo(V(7, 15)); p.LineTo(V(9, 10)); p.ClosePath();
+                    // Crossed-out eye: the mode is called "A ciegas", proposals are picked blind.
+                    p.MoveTo(V(2, 12));
+                    p.BezierCurveTo(V(6, 5.5f), V(18, 5.5f), V(22, 12));
+                    p.BezierCurveTo(V(18, 18.5f), V(6, 18.5f), V(2, 12));
+                    p.MoveTo(V(15, 12));
+                    p.Arc(V(12, 12), S(3f), Angle.Degrees(0f), Angle.Degrees(360f));
+                    p.MoveTo(V(3.5f, 3.5f)); p.LineTo(V(20.5f, 20.5f));
                     return true;
 
                 case GameMode.Hypocrisy:
@@ -50,13 +53,51 @@ namespace Quiz29N.UI
                     p.BezierCurveTo(V(22, 16.5f), V(18, 16.5f), V(17.5f, 13));
                     return true;
 
+                case GameMode.Barometer:
+                    // Chamber as a half ring split into blocs (one filled in DrawFills), with the majority mark
+                    // standing up through the middle, like the Barómetro mockup.
+                    HalfRing(p, 180f, 360f);
+                    p.MoveTo(Ring(225f, InnerRing)); p.LineTo(Ring(225f, OuterRing));
+                    p.MoveTo(Ring(300f, InnerRing)); p.LineTo(Ring(300f, OuterRing));
+                    p.MoveTo(V(12, RingFloor - OuterRing - 3f)); p.LineTo(V(12, RingFloor - InnerRing));
+                    return true;
+
                 default:
                     return false;
             }
         }
 
+        // Barómetro half ring on the 24×24 grid. Painter2D angles run clockwise from the right, so 180°–360° is the
+        // upper half.
+        const float RingFloor = 19f;
+        const float OuterRing = 10f;
+        const float InnerRing = 4.5f;
+
+        Vector2 Ring(float degrees, float radius)
+        {
+            var radians = degrees * Mathf.Deg2Rad;
+            return V(12 + radius * Mathf.Cos(radians), RingFloor + radius * Mathf.Sin(radians));
+        }
+
+        /// <summary>Closed band of the half ring between two angles.</summary>
+        void HalfRing(Painter2D p, float from, float to)
+        {
+            p.MoveTo(Ring(from, OuterRing));
+            p.Arc(V(12, RingFloor), S(OuterRing), Angle.Degrees(from), Angle.Degrees(to));
+            p.LineTo(Ring(to, InnerRing));
+            p.Arc(V(12, RingFloor), S(InnerRing), Angle.Degrees(to), Angle.Degrees(from), ArcDirection.CounterClockwise);
+            p.ClosePath();
+        }
+
         protected override void DrawFills(Painter2D p)
         {
+            if (mode == GameMode.Barometer)
+            {
+                p.BeginPath();
+                HalfRing(p, 180f, 225f);
+                p.Fill();
+                return;
+            }
             if (mode != GameMode.Classic)
                 return;
             p.BeginPath();

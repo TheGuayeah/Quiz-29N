@@ -18,6 +18,7 @@ namespace Quiz29N.UI
             ("mode-button", UiSound.Mode),
             ("topic-button", UiSound.Topic),
             ("option", UiSound.Option),
+            ("vote-button", UiSound.Option),
             ("link-button", UiSound.Link),
             ("toggle", UiSound.Toggle),
             ("btn--ghost", UiSound.Back),

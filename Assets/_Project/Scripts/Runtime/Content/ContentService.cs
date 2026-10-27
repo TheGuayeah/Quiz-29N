@@ -52,7 +52,7 @@ namespace Quiz29N.Content
                 var draft = LoadDraft<ProposalBank>(DraftProposalsPath, "QuizConfig.previewDraftProposals", ProposalsFile);
                 if (draft != null)
                 {
-                    Debug.LogWarning($"[Content] Clásico, Por tema y Afinidad usan el BORRADOR sin verificar ({draft.proposals.Count} propuestas).");
+                    Debug.LogWarning($"[Content] Clásico, Por tema y A ciegas usan el BORRADOR sin verificar ({draft.proposals.Count} propuestas).");
                     proposals = draft;
                     // The curated questions point at the placeholder ids; Afinidad builds its rounds from the drafts instead.
                     affinity = null;

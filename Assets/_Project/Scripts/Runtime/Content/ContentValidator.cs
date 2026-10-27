@@ -65,7 +65,7 @@ namespace Quiz29N.Content
         {
             var result = partyIds.Where(id => bank?.proposals != null && bank.proposals.Any(p => p?.partyId == id)).ToList();
             foreach (var id in partyIds.Except(result))
-                warnings.Add($"Vista previa: {id} no tiene propuestas y queda fuera de Clásico, Por tema y Afinidad.");
+                warnings.Add($"Vista previa: {id} no tiene propuestas y queda fuera de Clásico, Por tema y A ciegas.");
             return result;
         }
 
@@ -108,13 +108,13 @@ namespace Quiz29N.Content
                     continue;
                 if (q.proposalIds.Any(id => !byId.ContainsKey(id)))
                 {
-                    warnings.Add($"Pregunta de afinidad {q.id}: usa propuestas no verificadas o inexistentes.");
+                    warnings.Add($"Pregunta de A ciegas {q.id}: usa propuestas no verificadas o inexistentes.");
                     continue;
                 }
                 var counts = partyIds.Select(party => q.proposalIds.Count(id => byId[id].partyId == party)).ToList();
                 if (counts.Distinct().Count() != 1 || counts[0] == 0)
                 {
-                    warnings.Add($"Pregunta de afinidad {q.id}: no tiene el mismo número de opciones por partido.");
+                    warnings.Add($"Pregunta de A ciegas {q.id}: no tiene el mismo número de opciones por partido.");
                     continue;
                 }
                 result.Add(q);
@@ -159,6 +159,13 @@ namespace Quiz29N.Content
                 {
                     warnings.Add($"Promesa {p.id}: ronda de voto sin cámara, fecha o registro oficial.");
                     if (!previewDrafts || string.IsNullOrEmpty(p.chamber) || string.IsNullOrEmpty(p.voteDate))
+                        continue;
+                }
+                // "A medias" alone does not say which half: a partial verdict always carries its clarification.
+                if (p.verdict == PastPromise.VerdictPartial && string.IsNullOrWhiteSpace(p.verdictNote))
+                {
+                    warnings.Add($"Promesa {p.id}: veredicto «a medias» sin aclaración.");
+                    if (!previewDrafts)
                         continue;
                 }
                 // A justification is a claim too: without its source it is not shown.

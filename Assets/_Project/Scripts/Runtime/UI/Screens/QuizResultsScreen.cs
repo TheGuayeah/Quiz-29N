@@ -10,7 +10,7 @@ namespace Quiz29N.UI.Screens
         readonly GameMode mode;
 
         public QuizResultsScreen(AppController app, QuizSession session, GameMode mode, bool isNewBest)
-            : base(app, mode == GameMode.ByTopic ? $"RESULTADO · {Topics.DisplayName(session.Topic).ToUpperInvariant()}" : "RESULTADO", true)
+            : base(app, mode == GameMode.ByTopic ? $"RESULTADO · {Topics.DisplayName(session.Topic).ToUpperInvariant()}" : "RESULTADO")
         {
             this.session = session;
             this.mode = mode;
@@ -45,9 +45,5 @@ namespace Quiz29N.UI.Screens
             else
                 App.StartClassic();
         }
-
-        // Only the player's own hits; no per-party data, so a shared result never reads as a poll.
-        protected override string ShareText() =>
-            WithLink($"He acertado {session.Hits}/{session.Rounds.Count} en «¿De quién es la propuesta?» (Quiz 29N).");
     }
 }

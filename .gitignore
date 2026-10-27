@@ -41,6 +41,8 @@ sysinfo.txt
 mono_crash.*
 
 # Builds
+# Unity's temp folder for Android builds
+/.utmp/
 *.apk
 *.aab
 *.unitypackage

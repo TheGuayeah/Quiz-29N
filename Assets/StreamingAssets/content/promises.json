@@ -14,6 +14,7 @@
       "verdictSourceUrl": "https://example.org/veredicto-de-ejemplo",
       "status": "verified",
       "kind": "promise",
+      "verdictNote": "[EJEMPLO] Aclaración ficticia: una parte se cumplió y otra no.",
       "justification": "[EJEMPLO] Justificación ficticia: texto de relleno que no procede de ninguna declaración real.",
       "justificationSourceUrl": "https://example.org/justificacion-de-ejemplo"
     },
@@ -105,7 +106,8 @@
       "verdict": "partial",
       "verdictSourceUrl": "https://example.org/veredicto-de-ejemplo",
       "status": "verified",
-      "kind": "promise"
+      "kind": "promise",
+      "verdictNote": "[EJEMPLO] Aclaración ficticia: una parte se cumplió y otra no."
     },
     {
       "id": "pro-pp-08",
@@ -132,6 +134,7 @@
       "verdictSourceUrl": "https://example.org/veredicto-de-ejemplo",
       "status": "verified",
       "kind": "promise",
+      "verdictNote": "[EJEMPLO] Aclaración ficticia: una parte se cumplió y otra no.",
       "justification": "[EJEMPLO] Justificación ficticia: texto de relleno que no procede de ninguna declaración real.",
       "justificationSourceUrl": "https://example.org/justificacion-de-ejemplo"
     },
@@ -223,7 +226,8 @@
       "verdict": "partial",
       "verdictSourceUrl": "https://example.org/veredicto-de-ejemplo",
       "status": "verified",
-      "kind": "promise"
+      "kind": "promise",
+      "verdictNote": "[EJEMPLO] Aclaración ficticia: una parte se cumplió y otra no."
     },
     {
       "id": "pro-psoe-08",
@@ -250,6 +254,7 @@
       "verdictSourceUrl": "https://example.org/veredicto-de-ejemplo",
       "status": "verified",
       "kind": "promise",
+      "verdictNote": "[EJEMPLO] Aclaración ficticia: una parte se cumplió y otra no.",
       "justification": "[EJEMPLO] Justificación ficticia: texto de relleno que no procede de ninguna declaración real.",
       "justificationSourceUrl": "https://example.org/justificacion-de-ejemplo"
     },
@@ -310,7 +315,8 @@
       "verdict": "partial",
       "verdictSourceUrl": "https://example.org/veredicto-de-ejemplo",
       "status": "verified",
-      "kind": "promise"
+      "kind": "promise",
+      "verdictNote": "[EJEMPLO] Aclaración ficticia: una parte se cumplió y otra no."
     },
     {
       "id": "pro-vox-06",
@@ -368,6 +374,7 @@
       "verdictSourceUrl": "https://example.org/veredicto-de-ejemplo",
       "status": "verified",
       "kind": "promise",
+      "verdictNote": "[EJEMPLO] Aclaración ficticia: una parte se cumplió y otra no.",
       "justification": "[EJEMPLO] Justificación ficticia: texto de relleno que no procede de ninguna declaración real.",
       "justificationSourceUrl": "https://example.org/justificacion-de-ejemplo"
     },
@@ -428,7 +435,8 @@
       "verdict": "partial",
       "verdictSourceUrl": "https://example.org/veredicto-de-ejemplo",
       "status": "verified",
-      "kind": "promise"
+      "kind": "promise",
+      "verdictNote": "[EJEMPLO] Aclaración ficticia: una parte se cumplió y otra no."
     },
     {
       "id": "pro-fa-06",
@@ -486,6 +494,7 @@
       "verdictSourceUrl": "https://example.org/veredicto-de-ejemplo",
       "status": "verified",
       "kind": "promise",
+      "verdictNote": "[EJEMPLO] Aclaración ficticia: una parte se cumplió y otra no.",
       "justification": "[EJEMPLO] Justificación ficticia: texto de relleno que no procede de ninguna declaración real.",
       "justificationSourceUrl": "https://example.org/justificacion-de-ejemplo"
     },
@@ -560,6 +569,7 @@
       "verdictSourceUrl": "https://example.org/veredicto-de-ejemplo",
       "status": "verified",
       "kind": "vote",
+      "verdictNote": "[EJEMPLO] Aclaración ficticia: una parte se cumplió y otra no.",
       "chamber": "Congreso",
       "voteDate": "2024-05-01",
       "initiative": "Iniciativa de ejemplo (votación de totalidad)",
@@ -617,6 +627,7 @@
       "verdictSourceUrl": "https://example.org/veredicto-de-ejemplo",
       "status": "verified",
       "kind": "vote",
+      "verdictNote": "[EJEMPLO] Aclaración ficticia: una parte se cumplió y otra no.",
       "chamber": "Congreso",
       "voteDate": "2024-05-01",
       "initiative": "Iniciativa de ejemplo (votación de totalidad)",
@@ -695,7 +706,8 @@
       "verdict": "partial",
       "verdictSourceUrl": "https://example.org/veredicto-de-ejemplo",
       "status": "verified",
-      "kind": "promise"
+      "kind": "promise",
+      "verdictNote": "[EJEMPLO] Aclaración ficticia: una parte se cumplió y otra no."
     },
     {
       "id": "pro-salf-08",

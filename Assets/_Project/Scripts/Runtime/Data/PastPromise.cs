@@ -36,6 +36,11 @@ namespace Quiz29N.Data
         public string sourceType;
         public string verdict;
         public string verdictSourceUrl;
+        /// <summary>
+        /// Short, neutral clarification shown under the verdict: what was done and what was not. It comes from the
+        /// verdict source. Required for partial verdicts, optional for the others.
+        /// </summary>
+        public string verdictNote;
         public string status;
         public string kind;
 

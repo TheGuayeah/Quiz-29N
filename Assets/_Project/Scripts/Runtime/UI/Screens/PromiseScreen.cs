@@ -122,6 +122,10 @@ namespace Quiz29N.UI.Screens
             verdict.text = $"{(correct ? "¡ACIERTO!" : "¡FALLO!")}  VEREDICTO: {VerdictName(p, p.verdict)}";
             verdict.EnableInClassList("card__verdict--hit", correct);
             verdict.EnableInClassList("card__verdict--miss", !correct);
+            // The clarification backed by the verdict source: which part was kept and which was not.
+            var note = Q<Label>("verdict-note");
+            note.text = p.verdictNote ?? "";
+            Ui.SetVisible(note, !string.IsNullOrWhiteSpace(p.verdictNote));
             groupVote.text = p.IsVote && !string.IsNullOrEmpty(p.groupVote) ? $"Voto del grupo: {p.groupVote}" : "";
             var verdictSource = Q<Button>("verdict-source");
             verdictSource.text = p.IsVote ? "REGISTRO OFICIAL" : "FUENTE DEL VEREDICTO";

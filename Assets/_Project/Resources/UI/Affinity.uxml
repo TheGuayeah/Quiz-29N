@@ -6,7 +6,7 @@
         </ui:VisualElement>
         <ui:Label name="topic" class="chip chip--light" text="TEMA" />
         <ui:Label name="prompt" class="prompt" text="¿Qué propuesta prefieres?" />
-        <ui:ScrollView name="options" class="options" />
+        <ui:ScrollView name="options" class="options" horizontal-scroller-visibility="Hidden" />
         <ui:VisualElement class="affinity__actions">
             <ui:Button name="none" class="btn btn--small btn--ghost" text="NINGUNA" />
             <ui:Button name="next" class="btn btn--action" text="SIGUIENTE" />

@@ -58,6 +58,7 @@ Modos:
 |  Por tema |  12 propuestas de un solo tema elegido, sin tiempo |  MVP |
 |  Afinidad |  Preguntas sobre temas clave que el jugador elija entre lo que proponen los partidos sin saber quien lo ha propuesto, al final se revela a qué partido pertenecían todas las propuestas seleccionadas en una lista y un gráfico hexagonal con puntuación numérica que indica a qué partidos eres más afín según tus respuestas |  v1.1 |
 |  Hipocresía |  Promesas que hicieron los candidatos en el pasado, el jugador tiene que seleccionar si (la ha cumplido, no la ha cumplido, a medias). Al final se muestra los resultados de cada candidato |  v1.1 |
+|  Barómetro |  El jugador reparte directamente los 350 escaños, los ve en un hemiciclo y prueba pactos de investidura |  v1.1 |
 
 Puntuación: 100 por acierto, +20 por cada acierto seguido (racha, tope +100)
 
@@ -66,6 +67,8 @@ Pantalla final en Clásico y Por tema: aciertos totales, aciertos por partido y 
 Propuestas compartidas: si dos o más partidos proponen lo mismo, en el MVP se excluyen. Más adelante pueden ser una ronda especial de selección múltiple.
 
 Afinidad (v1.1): cada pregunta es un tema y muestra 18 propuestas a ciegas, 3 por partido, en orden aleatorio; el jugador elige la que prefiere o "ninguna". Al final se revela el partido de cada elección en una lista y un gráfico hexagonal (radar de 6 ejes, uno por partido) con la puntuación: +1 al partido de cada propuesta elegida, mostrado como % de preguntas. Se calcula solo en el dispositivo y nunca se envía (ver Legal).
+
+Decisión (27 oct): en el juego el modo Afinidad se llama «A ciegas», con un ojo tachado como icono y la descripción «Elige propuestas y descubre con quién coincides». Su resumen se titula «Con quién coincides». En este documento y en el código sigue llamándose Afinidad.
 
 Decisión (26 oct): el gráfico hexagonal usa siempre el mismo orden de ejes, no el aleatorio de la sesión. El hexágono se dibuja con un lado vertical a cada lado, así que hay tres vértices por mitad y ninguno arriba ni abajo. De arriba abajo: PP, VOX y SALF en la mitad derecha, y PSOE, Frente Amplio y Podemos en la izquierda. Es una excepción al principio de neutralidad 5: el reparto fijo sugiere un eje izquierda-derecha y puede hacer que el resultado se lea como una posición ideológica. El orden es un dato (`QuizConfig.radarPartyOrder`), no está en el código.
 
@@ -78,6 +81,26 @@ Riesgo de neutralidad en Hipocresía: los historiales no son comparables. PP, PS
 Decisión (26 oct): se iguala el número de promesas por partido (3 por partida) y el resumen final muestra un gráfico de barras horizontales con el grado de honestidad de cada partido. El grado es el porcentaje de promesas cumplidas (o votos coherentes) entre las mostradas de ese partido en la partida, y las cumplidas a medias cuentan la mitad. Usa el veredicto verificado, no la respuesta del jugador. Las filas van de más a menos honesto y cada barra lleva su desglose. Es una clasificación de la partida, así que su efecto depende de que las promesas de cada partido sean comparables (ver el riesgo de neutralidad de arriba). En caso de empate se usa el peso actual de cada partido en el Congreso (PP, PSOE, VOX, Frente Amplio por sus partidos del grupo Sumar, Podemos, SALF sin escaños). Ese orden es un dato (`QuizConfig.promiseChartPartyOrder`) y hay que actualizarlo si cambia el reparto de escaños. Debajo se aclara que los historiales no son comparables y que el resultado solo se basa en las preguntas respondidas en esa partida, así que puede variar al volver a jugar. Se calcula en el dispositivo y no se comparte: el texto para compartir solo lleva los aciertos del jugador. Se puede desactivar con `QuizConfig.showPromiseBalanceByParty`.
 
 Con votaciones el desequilibrio cambia de forma: PP, PSOE, VOX y Podemos tienen voto propio en el Congreso esta legislatura; el Frente Amplio nunca ha votado como tal, así que se usan los votos de sus partidos dentro del grupo Sumar, indicándolo en la revelación; SALF no tiene escaños en el Congreso y solo puede evaluarse con sus votos en el Parlamento Europeo desde 2024. Decisión: desequilibrio aceptado; se explica en la página de metodología y en la revelación de cada ronda afectada.
+
+Barómetro (v1.1), un simulador de escaños y pactos en tres pantallas, con botones para avanzar y volver:
+
+1. Escaños: el jugador reparte directamente los 350 escaños con un deslizador por partido, más "Otros"; no puede avanzar hasta que sumen 350.
+2. Hemiciclo: los escaños del paso 1 en un semicírculo, con PP, VOX y SALF siempre a la derecha y el resto a la izquierda, y la línea de mayoría absoluta (176).
+3. Pactos: el jugador marca Sí, Abstención o No para cada partido y ve si hay investidura: en primera votación hacen falta 176 síes; en la segunda, más síes que noes. Un selector permite elegir la vuelta: en la 1ª la barra marca 176 y en la 2ª compara síes contra noes.
+
+Para que sea juego y no solo calculadora: retos con un reparto de escaños fijo ("encuentra tres mayorías distintas", "¿puede haber gobierno sin el partido más votado?"), con puntos por cada combinación válida encontrada. Tras el 29N, los retos usan los escaños reales.
+
+Decisión (27 oct): el Barómetro no tiene retos ni puntuación; es solo un simulador. El Barómetro es una simulación del jugador y sus datos no necesitan ser reales, así que no se cargan escaños reales ni de ejemplo, tampoco tras el 29N. La pantalla de pactos no escribe si hay investidura ni el recuento: lo enseñan las barras, la de síes con la marca de 176 en 1ª vuelta y la de síes contra la de noes en 2ª. Las pantallas no muestran contador de paso.
+
+Decisión (27 oct): en la pantalla de pactos todos los partidos empiezan en Abstención. Sin modo avanzado aparte: un interruptor en la pantalla de escaños ("Ajustar «Otros» partido a partido") separa "Otros"; al separarlo, cada partido empieza a cero, y al volver a agruparlo se conserva la suma. Los deslizadores y las filas de voto siguen el orden aleatorio de la sesión, con "Otros" al final; solo el hemiciclo tiene orden fijo. El reparto vive solo mientras dura la visita: no se guarda ni se envía.
+
+Decisiones de diseño:
+
+- Punto de partida: todos los contadores a cero; nunca se precargan encuestas.
+- "Otros" agrupa a ERC, Junts, PNV, EH Bildu, BNG, CC y UPN para la suma de pactos; en modo avanzado se pueden ajustar por separado. Van en gris, sin colores de partido.
+- El Barómetro no sugiere pactos ni marca ninguno como probable: solo hace la cuenta.
+- Sin botón de compartir.
+- Scripts nuevos: `SeatCounter` (deslizadores y validación de los 350), `HemicycleView` (Painter2D en UI Toolkit) y `PactBuilder`.
 
 ## Pantallas y botones de partido
 
@@ -127,11 +150,15 @@ Tipografía: display condensada en mayúsculas para titulares y botones (Bebas N
 
 > *[Contenido embebido en el doc original: mockups · pantalla principal, Clásico y Por tema]*
 
-La pantalla principal da acceso directo a los cuatro modos y destaca el botón de información legal. En Clásico, cada botón de partido lleva color, logo y nombre.
+La pantalla principal da acceso directo a los cinco modos y destaca el botón de información legal. En Clásico, cada botón de partido lleva color, logo y nombre.
 
 > *[Contenido embebido en el doc original: mockups · Afinidad e Hipocresía]*
 
 Afinidad usa tarjetas a ciegas y termina en el gráfico hexagonal; Hipocresía usa botones de veredicto neutros, sin colores de partido.
+
+> *[Contenido embebido en el doc original: mockups · simulador de escaños y pactos]*
+
+El Barómetro encadena tres pantallas (escaños, hemiciclo y pactos) con botones para ir y volver. Los escaños aparecen como "xx" y el hemiciclo está repartido 175 / 175 para que el mockup no se lea como una previsión.
 
 ## Contenido: de programa a propuesta a ciegas
 
@@ -173,6 +200,8 @@ Decisión (26 oct): Hipocresía usa dos fuentes de promesas para todos los parti
 Las declaraciones pasan la misma doble revisión y necesitan las mismas dos fuentes que una promesa de programa, y la revelación dice de dónde viene la promesa («Programa electoral» o «Declaración pública»). Para no desequilibrar el modo, cada partido tiene el mismo número de rondas de declaración en el banco. SALF, que no publicó programa ni en 2023 ni en 2024, solo tiene declaraciones. Créditos y metodología lo explican.
 
 Decisión (26 oct): para probar el modo con promesas reales antes de la doble revisión, el Editor puede cargar el borrador (`Docs/Hipocresia/promesas_borrador.json`) con `QuizConfig.previewDraftPromises`. Solo funciona en el Editor: las builds lo ignoran y el borrador nunca va a StreamingAssets. La portada y cada ronda avisan de que es un borrador sin verificar.
+
+Decisión (27 oct): un veredicto A medias siempre lleva debajo una aclaración breve y neutral (`verdictNote`) que dice qué parte se cumplió y qué parte no, sacada de la fuente del veredicto; sin ella, la promesa no se publica. Los botones de veredicto van en el orden Cumplida (o Coherente), A medias y No cumplida (o Incoherente), con A medias en el centro. La pantalla de inicio ya no muestra el aviso de borrador: lo indica cada ronda.
 
 Decisión (26 oct): mientras los partidos no publiquen sus programas del 29N, las propuestas reales de prueba salen de los programas de las generales de 2023 y de las europeas de 2024 (`Docs/Propuestas/propuestas_borrador.json`, 3 por partido y tema). Es un borrador para probar Clásico, Por tema y Afinidad con textos reales, no el contenido de lanzamiento: el juego es sobre los programas del 29N, que sustituirán a estas propuestas cuando existan. `QuizConfig.previewDraftProposals` lo carga solo en el Editor, con las mismas garantías que el de promesas. Reglas del borrador:
 - Frente Amplio usa el programa europeo de Sumar de 2024 y, donde se queda corto, el de Sumar de 2023. Podemos usa solo su programa europeo de 2024, porque el de 2023 lo compartía con Sumar.
@@ -241,6 +270,7 @@ Partidos como ScriptableObject (cambian poco y llevan assets); propuestas como J
 | kind | string | promise (cumplimiento) o vote (coherencia de voto) |
 | chamber, voteDate, initiative | string | Solo si kind = vote: cámara, fecha e iniciativa votada |
 | groupVote, voteUrl | string | Voto del grupo (sí, no, abstención, dividido) y enlace al registro oficial |
+| verdictNote | string | Aclaración breve y neutral bajo el veredicto: qué se cumplió y qué no, según la fuente del veredicto. Obligatoria con A medias |
 | justification, justificationSourceUrl | string | Opcional, solo con veredicto No cumplida o A medias: justificación dada por el partido o candidato y su fuente |
 
 Estado local del jugador (PlayerPrefs o un JSON en `persistentDataPath`): ids vistos recientemente, mejores puntuaciones por modo, ajustes y el último resultado de Afinidad. Nada identificable, y nada de Afinidad sale del dispositivo.
@@ -266,7 +296,7 @@ Ajustes específicos de móvil:
   - El resumen de Clásico, Por tema e Hipocresía tiene una fanfarria que es la misma con cualquier puntuación.
   - El resumen de Afinidad no tiene música: una fanfarria sobre el partido más afín podría sonar a celebrarlo.
   - La música se desactiva con el interruptor «Música», aparte de «Sonido», y se guarda solo en el dispositivo. En WebGL el navegador no deja sonar nada hasta el primer toque.
-- Compartir resultado con la hoja nativa de Android/iOS (plugin de share nativo); en web, copiar enlace.
+- Decisión (27 oct): la app no tiene botones de compartir en ningún modo, así que no hay plugin de share nativo.
 - Enlaces a la fuente con `Application.OpenURL`, que abre el navegador del sistema.
 - Caché del JSON en `persistentDataPath` para jugar sin conexión.
 
@@ -289,7 +319,7 @@ Scripts principales:
 - `PromiseSession`: rondas de Hipocresía con veredicto y fuente.
 - `PartyButtonView`: un botón genérico configurado con un `PartyDefinition`.
 - `RevealCard`: animación de volteo, extracto y enlace a la fuente (`Application.OpenURL`).
-- `ResultsScreen`: resumen por modo y tarjeta para compartir.
+- `ResultsScreen`: resumen por modo, sin botón de compartir.
 - `PartyOrderShuffler`: orden de botones aleatorio por sesión.
 
 ## Legal, marcas y neutralidad
@@ -298,7 +328,7 @@ Puntos a validar con un abogado antes de publicar (esto es orientación, no ases
 
 - Logos y colores: son marcas registradas. Usarlos solo para identificar al partido, sin alterarlos, desde el kit de prensa oficial, con un aviso visible de "juego independiente, sin afiliación con ningún partido". Valorar escribir a cada partido para pedir permiso; si alguno lo niega, debe quedar fuera el logo de todos para no romper la igualdad.
 - Textos de los programas: extractos breves con cita de la fuente (derecho de cita); nunca el programa completo dentro del juego.
-- Sondeos: la LOREG prohíbe difundir encuestas electorales en los 5 días previos a la votación. Las estadísticas agregadas del juego no deben presentarse como intención de voto; durante esos días no publicar ningún ranking ni dato agregado por partido. Los resultados de Afinidad nunca se agregan ni se publican, en ninguna fecha: funcionarían como una encuesta de intención de voto. Hipocresía: calificar como incumplida la promesa de un candidato concreto exige fuente sólida y metodología publicada, y el veredicto siempre enlaza a su fuente.
+- Sondeos: la LOREG prohíbe difundir encuestas electorales en los 5 días previos a la votación. Las estadísticas agregadas del juego no deben presentarse como intención de voto; durante esos días no publicar ningún ranking ni dato agregado por partido. Los resultados de Afinidad nunca se agregan ni se publican, en ninguna fecha: funcionarían como una encuesta de intención de voto. Hipocresía: calificar como incumplida la promesa de un candidato concreto exige fuente sólida y metodología publicada, y el veredicto siempre enlaza a su fuente. Barómetro: no precarga encuestas en ninguna fecha, nunca se agregan las simulaciones de los jugadores y el hemiciclo muestra "Simulación del jugador, no es una encuesta". El nombre recuerda a los barómetros del CIS, así que ese aviso es imprescindible.
 - Jornada de reflexión (28 de noviembre): el juego puede seguir online, pero sin campañas de difusión ese día.
 - Datos personales: sin cuentas ni datos identificables. Las opiniones políticas son categoría especial en el RGPD; por eso el resultado de Afinidad se calcula y guarda solo en el dispositivo, nunca se envía, y las estadísticas solo guardan aciertos por propuesta de Clásico y Por tema. En la pantalla principal debe de haber un botón de información legal que deje claro a los jugadores que no se recopilan datos del uso de la aplicación y que las estadísticas mostradas no quedan registradas.
 - Tiendas: revisar las políticas de Apple y Google sobre contenido político antes de enviar las builds móviles.

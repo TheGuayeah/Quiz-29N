@@ -72,6 +72,7 @@
       "kind": "promise",
       "verdict": "partial",
       "verdictSourceUrl": "https://www.eldebate.com/familia/20250825/cumple-ano-medio-desde-ley-familias-quedase-estancada-congreso_328261.html",
+      "verdictNote": "El Gobierno aprobó el proyecto de ley en febrero de 2024, pero el Congreso no lo ha aprobado.",
       "status": "draft",
       "review": "El Consejo de Ministros aprobó el proyecto en febrero de 2024, pero sigue sin aprobarse en el Congreso. Confirmar su estado actual en congreso.es. Buscar una fuente de veredicto menos alineada (verificador o registro del Congreso)."
     },
@@ -224,6 +225,7 @@
       "kind": "promise",
       "verdict": "partial",
       "verdictSourceUrl": "https://www.moncloa.com/2024/10/03/alvise-perez-sueldo-cryptospain-2910061/",
+      "verdictNote": "Sorteó su sueldo al menos dos veces en 2024, en agosto y en octubre, con dos meses de retraso.",
       "status": "draft",
       "review": "Declaración de campaña (SALF no tiene programa). Sustituir sourceUrl por la declaración original (vídeo, publicación o entrevista de la campaña, con fecha exacta). Veredicto provisional A medias: hizo al menos dos sorteos de su sueldo en 2024 (agosto y 1 de octubre), con dos meses de retraso y sin incluir a los otros dos eurodiputados. Comprobar si ha seguido sorteando en 2025 y 2026 antes de fijar el veredicto.",
       "quote": "PENDIENTE: cita literal de la promesa en la campaña europea de 2024 (vídeo o publicación de Alvise)."
@@ -424,6 +426,7 @@
       "kind": "promise",
       "verdict": "partial",
       "verdictSourceUrl": "https://es.ara.cat/politica/feijoo-reconoce-contactos-indirectos-puigdemont-elogia-sinceridad_1_4837900.html",
+      "verdictNote": "Hubo contactos indirectos con Puigdemont, que Feijóo reconoció, pero el PP sostiene que rechazó negociar.",
       "status": "draft",
       "review": "Veredicto provisional A medias: hubo contactos indirectos con Puigdemont que Feijóo reconoció, pero el PP sostiene que rechazó negociar. La fecha exacta de la cita es de finales de julio de 2023 (El Salto, 5 de agosto, dice «la semana pasada»): buscar la fuente original. El Salto es la única fuente de los emisarios; contrastar con La Vanguardia (reunión de agosto de 2023).",
       "justification": "Feijóo dijo que Junts puso tres condiciones para pactar la Mesa del Congreso y que el PP respondió: «Y les dijimos que no».",
@@ -504,6 +507,7 @@
       "kind": "promise",
       "verdict": "partial",
       "verdictSourceUrl": "https://www.democrata.es/elecciones-generales-espana/podemos-nueva-canarias-sumar-concurrir-juntos-marca-unidad-pueblo-canario/",
+      "verdictNote": "Va por separado en casi toda España, pero en Canarias y en la Comunitat Valenciana concurre en coalición con IU y otros partidos de Sumar.",
       "status": "draft",
       "review": "Veredicto provisional A medias: en el resto de España van por separado, pero en Canarias Podemos concurre con Nueva Canarias, IU y Movimiento Sumar (Unidad del Pueblo Canario) y en la Comunitat Valenciana con Compromís e IU. Confirmarlo con las coaliciones inscritas en la Junta Electoral Central. Valorar si un acuerdo territorial contradice de verdad la frase."
     },

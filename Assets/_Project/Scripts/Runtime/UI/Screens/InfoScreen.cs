@@ -75,7 +75,9 @@ namespace Quiz29N.UI.Screens
             Section("NO RECOPILAMOS DATOS");
             Paragraph("No hay cuentas ni se recogen datos personales ni datos de uso de la aplicación. " +
                       "Las puntuaciones y estadísticas que ves se calculan en tu dispositivo y no quedan registradas en ningún servidor.");
-            Paragraph("El resultado del modo Afinidad se calcula y se guarda solo en tu dispositivo. Nunca se envía, se agrega ni se publica.");
+            Paragraph("El resultado del modo A ciegas se calcula y se guarda solo en tu dispositivo. Nunca se envía, se agrega ni se publica.");
+            Paragraph("El Barómetro es una simulación del jugador, no una encuesta: no carga sondeos en ninguna fecha, " +
+                      "tu reparto de escaños no se guarda ni se envía y las simulaciones nunca se agregan.");
             Section("MARCAS Y TEXTOS");
             Paragraph("Los logos y colores de los partidos son marcas de sus titulares. Se usan solo para identificar a cada partido, sin modificarlos.");
             Paragraph("Las propuestas son resúmenes fieles de los programas electorales (o de declaraciones públicas, para el partido sin programa), " +
@@ -118,6 +120,12 @@ namespace Quiz29N.UI.Screens
                       "de votaciones y solo se usan votaciones de texto final o de totalidad, nunca enmiendas sueltas.");
             Paragraph("Los historiales no son comparables: no todos los partidos han gobernado, y algunos no tienen escaños en el Congreso. " +
                       "El Frente Amplio no ha votado como tal: se usan los votos de sus partidos dentro del grupo Sumar.");
+
+            Section("BARÓMETRO");
+            Paragraph("Tú repartes los 350 escaños: todos empiezan a cero y el juego no usa encuestas ni resultados. " +
+                      "El hemiciclo pone siempre a PP, VOX y SALF a la derecha y al resto a la izquierda, y «Otros» va en gris.");
+            Paragraph("En los pactos solo se hace la cuenta: en primera votación hacen falta 176 síes y en segunda, más síes que noes. " +
+                      "El juego no sugiere pactos ni marca ninguno como probable, y no hay botón de compartir.");
 
             Section("CORRECCIONES");
             Paragraph("Si una propuesta no es fiel al original o su fuente es errónea, usa el botón «Reportar propuesta» al revelarla.");

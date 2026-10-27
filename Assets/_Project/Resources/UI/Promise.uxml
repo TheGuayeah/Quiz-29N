@@ -5,7 +5,7 @@
             <ui:Label name="progress" class="hud__item" text="1/18" />
             <ui:Label name="hits" class="hud__item" text="0 ACIERTOS" />
         </ui:VisualElement>
-        <ui:ScrollView class="card-scroll">
+        <ui:ScrollView class="card-scroll" horizontal-scroller-visibility="Hidden">
             <ui:VisualElement name="card" class="card">
                 <ui:Label name="kind" class="chip" text="PROMESA" />
                 <ui:Label name="who" class="card__party" text="PARTIDO" />
@@ -14,6 +14,7 @@
                 <ui:Label name="vote" class="card__excerpt" text="" />
                 <ui:VisualElement name="reveal" class="card__back">
                     <ui:Label name="verdict" class="card__verdict" text="" />
+                    <ui:Label name="verdict-note" class="card__verdict-note" text="" />
                     <ui:Label name="group-vote" class="card__page" text="" />
                     <ui:VisualElement name="justification" class="card__justification">
                         <ui:Label name="justification-title" class="card__justification-title" text="JUSTIFICACIÓN" />
@@ -29,8 +30,8 @@
         </ui:ScrollView>
         <ui:VisualElement name="verdicts" class="verdict-grid">
             <ui:Button name="verdict-fulfilled" class="verdict-button" text="CUMPLIDA" />
-            <ui:Button name="verdict-broken" class="verdict-button" text="NO CUMPLIDA" />
             <ui:Button name="verdict-partial" class="verdict-button" text="A MEDIAS" />
+            <ui:Button name="verdict-broken" class="verdict-button" text="NO CUMPLIDA" />
         </ui:VisualElement>
         <ui:Button name="next" class="btn btn--action" text="SIGUIENTE" />
     </ui:VisualElement>

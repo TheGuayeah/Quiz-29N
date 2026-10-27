@@ -1,7 +1,6 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
     <ui:VisualElement name="home" class="screen screen--home">
-        <ui:ScrollView class="home__scroll" mode="Vertical">
-            <ui:Label name="sample-banner" class="sample-banner" text="DATOS DE PRUEBA · LAS PROPUESTAS NO SON REALES" />
+        <ui:ScrollView class="home__scroll" mode="Vertical" horizontal-scroller-visibility="Hidden">
             <ui:VisualElement class="home__title-block">
                 <ui:VisualElement class="ribbon-row">
                     <ui:VisualElement class="flag-es">
@@ -29,14 +28,20 @@
                 </ui:Button>
                 <ui:Button name="mode-affinity" class="mode-button">
                     <ui:VisualElement class="mode-button__text">
-                        <ui:Label class="mode-button__name" text="AFINIDAD" />
-                        <ui:Label class="mode-button__desc" text="Elige propuestas a ciegas y descubre con quién coincides" />
+                        <ui:Label class="mode-button__name" text="A CIEGAS" />
+                        <ui:Label class="mode-button__desc" text="Elige propuestas y descubre con quién coincides" />
                     </ui:VisualElement>
                 </ui:Button>
                 <ui:Button name="mode-hypocrisy" class="mode-button">
                     <ui:VisualElement class="mode-button__text">
                         <ui:Label class="mode-button__name" text="HIPOCRESÍA" />
                         <ui:Label class="mode-button__desc" text="¿Cumplieron lo que prometieron?" />
+                    </ui:VisualElement>
+                </ui:Button>
+                <ui:Button name="mode-barometer" class="mode-button">
+                    <ui:VisualElement class="mode-button__text">
+                        <ui:Label class="mode-button__name" text="BARÓMETRO" />
+                        <ui:Label class="mode-button__desc" text="Reparte los 350 escaños y prueba pactos de investidura" />
                     </ui:VisualElement>
                 </ui:Button>
             </ui:VisualElement>

@@ -6,5 +6,6 @@ namespace Quiz29N.Game
         ByTopic,
         Affinity,
         Hypocrisy,
+        Barometer,
     }
 }

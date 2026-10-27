@@ -91,6 +91,10 @@ def promises():
                 "status": "verified",
                 "kind": "vote" if is_vote else "promise",
             }
+            # "A medias" always says which part was kept and which was not.
+            if verdict == "partial":
+                item["verdictNote"] = "[EJEMPLO] Aclaración ficticia: una parte se cumplió y otra no."
+
             if is_vote:
                 item.update({
                     "chamber": "Congreso",

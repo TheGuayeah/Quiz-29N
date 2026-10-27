@@ -166,6 +166,22 @@ namespace Quiz29N.Tests
         }
 
         [Test]
+        public void ValidatePromises_DropsPartialVerdictWithoutClarification()
+        {
+            var clarified = TestData.Promise("pp", 1, PastPromise.VerdictPartial);
+            var bare = TestData.Promise("psoe", 1, PastPromise.VerdictPartial);
+            bare.verdictNote = " ";
+            var bank = new PromiseBank { promises = new List<PastPromise> { clarified, bare } };
+
+            var warnings = new List<string>();
+            var valid = ContentValidator.ValidatePromises(bank, TestData.Parties, warnings);
+
+            Assert.AreEqual(1, valid.Count);
+            Assert.AreEqual("pp", valid[0].partyId);
+            Assert.AreEqual(1, warnings.Count);
+        }
+
+        [Test]
         public void ValidatePromises_DraftsOnlyInPreview()
         {
             var draft = TestData.Promise("pp", 1, PastPromise.VerdictBroken);

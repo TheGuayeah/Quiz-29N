@@ -37,6 +37,7 @@ namespace Quiz29N.Tests
             sourceUrl = "https://example.org/a",
             verdict = verdict,
             verdictSourceUrl = "https://example.org/b",
+            verdictNote = verdict == PastPromise.VerdictPartial ? "Aclaración" : null,
             status = ContentStatus.Verified,
             kind = PastPromise.KindPromise,
         };

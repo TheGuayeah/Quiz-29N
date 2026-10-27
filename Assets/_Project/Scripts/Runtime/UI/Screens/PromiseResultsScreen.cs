@@ -7,7 +7,7 @@ namespace Quiz29N.UI.Screens
     {
         readonly PromiseSession session;
 
-        public PromiseResultsScreen(AppController app, PromiseSession session) : base(app, "HIPOCRESÍA", true)
+        public PromiseResultsScreen(AppController app, PromiseSession session) : base(app, "HIPOCRESÍA")
         {
             this.session = session;
             AddHeadline($"{session.Hits}/{session.Rounds.Count} ACIERTOS");
@@ -46,8 +46,5 @@ namespace Quiz29N.UI.Screens
         static string Plural(int count, string singular) => count == 1 ? $"1 {singular}" : $"{count} {singular}s";
 
         protected override void PlayAgain() => App.StartHypocrisy();
-
-        protected override string ShareText() =>
-            WithLink($"He acertado {session.Hits}/{session.Rounds.Count} en el modo Hipocresía de «¿De quién es la propuesta?» (Quiz 29N).");
     }
 }

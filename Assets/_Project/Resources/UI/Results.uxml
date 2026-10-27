@@ -1,12 +1,10 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
     <ui:VisualElement name="results" class="screen">
         <ui:Label name="title" class="title title--small" text="RESULTADO" />
-        <ui:ScrollView name="details" class="results__details" />
+        <ui:ScrollView name="details" class="results__details" horizontal-scroller-visibility="Hidden" />
         <ui:VisualElement class="results__actions">
             <ui:Button name="back" class="btn btn--ghost results__button" text="INICIO" />
-            <ui:Button name="share" class="btn results__button" text="COMPARTIR" />
             <ui:Button name="again" class="btn results__button" text="JUGAR OTRA" />
         </ui:VisualElement>
-        <ui:Label name="toast" class="toast" text="Copiado al portapapeles" />
     </ui:VisualElement>
 </ui:UXML>

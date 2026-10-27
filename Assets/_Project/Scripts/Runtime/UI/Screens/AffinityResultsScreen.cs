@@ -15,7 +15,7 @@ namespace Quiz29N.UI.Screens
         // No fanfare here: it could sound like celebrating the party at the top.
         public override MusicCue Music => MusicCue.Quiet;
 
-        public AffinityResultsScreen(AppController app, AffinitySession session) : base(app, "TU AFINIDAD", false)
+        public AffinityResultsScreen(AppController app, AffinitySession session) : base(app, "CON QUIÉN COINCIDES")
         {
             var percents = session.PercentByParty();
 

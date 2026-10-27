@@ -177,18 +177,6 @@
     margin-top: 12px;
 }
 
-.sample-banner {
-    background-color: var(--mustard);
-    color: var(--ink);
-    font-size: 14px;
-    -unity-font-style: bold;
-    -unity-text-align: middle-center;
-    padding: 4px;
-    margin-bottom: 8px;
-    border-width: 2px;
-    border-color: var(--ink);
-}
-
 /* Buttons */
 
 .btn {
@@ -422,6 +410,14 @@
     color: var(--poster-red);
 }
 
+/* What was done and what was not, right under the verdict (always on "a medias"). */
+.card__verdict-note {
+    color: var(--ink);
+    font-size: 17px;
+    white-space: normal;
+    margin: -4px 0 8px 0;
+}
+
 .card__party {
     align-self: flex-start;
     background-color: var(--ink);
@@ -544,14 +540,12 @@
 .party-button__name {
     flex-grow: 1;
     flex-shrink: 1;
+    color: var(--white);
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
     font-size: 18px;
     -unity-font-style: bold;
     white-space: normal;
     -unity-text-align: middle-left;
-}
-
-.party-button--shadow .party-button__name {
-    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
 }
 
 .party-button__badge {
@@ -607,6 +601,13 @@
 .party-button--wrong {
     border-color: var(--poster-red);
     border-width: 5px;
+}
+
+/* The thicker border takes 2px per side; the padding gives them back, so the name keeps its width and never
+   jumps to a second line when the button is marked. */
+.party-button--correct,
+.party-button--wrong {
+    padding: 0 8px;
 }
 
 .party-button--faded {
@@ -887,7 +888,7 @@
     margin: 10px -5px 0 -5px;
 }
 
-/* Inicio, Compartir and Jugar otra share the row in equal parts. USS has no :first-child, so each
+/* Inicio and Jugar otra share the row in equal parts. USS has no :first-child, so each
    button gets 5px per side and the row's negative margin cancels the outer ones. */
 .results__button {
     flex-grow: 1;
@@ -899,17 +900,6 @@
     white-space: nowrap;
     -unity-text-auto-size: best-fit 12px 18px;
     -unity-text-align: middle-center;
-}
-
-.toast {
-    position: absolute;
-    bottom: 90px;
-    align-self: center;
-    background-color: var(--ink);
-    color: var(--white);
-    font-size: 16px;
-    padding: 8px 14px;
-    border-radius: 8px;
 }
 
 /* Radar */
@@ -931,6 +921,338 @@
     -unity-text-align: middle-center;
     margin: 2px 0 0 0;
     padding: 0;
+}
+
+/* Barómetro. The player's own seats; nothing here is a poll. Party colors only on chips, seats and bars,
+   always next to the name; "Otros" in gray. Vote buttons are neutral, like the Hipocresía verdicts. */
+
+.screen > .barometer__subtitle,
+.screen > .barometer__status,
+.screen > .barometer__note,
+.screen > .barometer__nav {
+    flex-shrink: 0;
+}
+
+/* Big mustard title with an ink outline and a hard shadow, like the poster titles of the mockup. */
+.barometer__title {
+    color: var(--mustard);
+    font-size: 46px;
+    -unity-text-outline-width: 1.5px;
+    -unity-text-outline-color: #14171F;
+    text-shadow: 0 4px 0 #14171F;
+    margin: 0 0 4px 0;
+}
+
+/* Small muted line under the totals ("Deben sumar 350 para seguir", "Tu reparto (350 / 350)"). */
+.barometer__note,
+.barometer__total {
+    color: #B8C0D6;
+    font-size: 14px;
+    -unity-text-align: middle-center;
+    white-space: normal;
+    margin: 2px 0 0 0;
+    padding: 0;
+}
+
+.barometer__total {
+    margin-top: 12px;
+}
+
+.barometer__rule {
+    color: var(--cream);
+    font-size: 15px;
+    -unity-text-align: middle-center;
+    white-space: normal;
+    margin: 6px 0 0 0;
+    padding: 0;
+}
+
+.barometer__subtitle {
+    font-size: 16px;
+    margin-bottom: 6px;
+}
+
+.barometer__status {
+    color: var(--cream);
+    font-size: 15px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    white-space: normal;
+    margin: 6px 0 0 0;
+}
+
+.barometer__status--done {
+    color: var(--mustard);
+}
+
+.barometer__nav {
+    flex-direction: row;
+    margin: 6px -5px 0 -5px;
+}
+
+.barometer__nav-button {
+    flex-grow: 1;
+    flex-basis: 0;
+    min-height: 52px;
+    margin: 0 5px;
+}
+
+.barometer__toggle {
+    margin-top: 10px;
+}
+
+/* Step 1: one row per bloc, the chip and number on top, then - slider +. */
+.seat-row {
+    margin: 4px 0;
+}
+
+.seat-row--sub {
+    margin-left: 18px;
+}
+
+.seat-row__head {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.seat-row__value {
+    color: var(--mustard);
+    font-size: 20px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-right;
+    margin: 0;
+    padding: 0;
+}
+
+.seat-row__controls {
+    flex-direction: row;
+    align-items: center;
+}
+
+.seat-step {
+    width: 40px;
+    min-height: 36px;
+    font-size: 20px;
+    padding: 0;
+    margin: 2px 0;
+    -unity-text-align: middle-center;
+}
+
+.seat-slider {
+    flex-grow: 1;
+    margin: 0 8px;
+}
+
+.app .seat-slider .unity-base-slider__tracker {
+    height: 10px;
+    margin-top: -5px;
+    background-color: rgba(20, 23, 31, 0.6);
+    border-width: 2px;
+    border-color: var(--ink);
+    border-radius: 5px;
+}
+
+.app .seat-slider .unity-base-slider__fill {
+    border-radius: 5px;
+}
+
+.app .seat-slider .unity-base-slider__dragger {
+    width: 22px;
+    height: 22px;
+    margin-top: -11px;
+    background-color: var(--cream);
+    border-width: 2px;
+    border-color: var(--ink);
+    border-radius: 11px;
+}
+
+/* Step 2: hemicycle and its legend, left bloc and right bloc side by side, centered on the screen
+   (vertically too: the scroll content fills the viewport and centers what is inside). */
+.barometer__body--centered .unity-scroll-view__content-container {
+    min-height: 100%;
+    justify-content: center;
+}
+
+.hemicycle-wrap {
+    width: 100%;
+    max-width: 400px;
+    align-self: center;
+    padding-top: 30px;
+    margin: 4px 0;
+}
+
+.hemicycle {
+    height: 210px;
+}
+
+/* The majority stands out: an ink-outlined mustard tag where the dashed line ends, above the chamber. */
+.hemicycle__majority {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    translate: -50% 0;
+    background-color: var(--mustard);
+    border-width: 2px;
+    border-color: var(--ink);
+    border-radius: 8px;
+    color: var(--ink);
+    font-size: 18px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    margin: 0;
+    padding: 0 10px;
+}
+
+.hemicycle__legend {
+    flex-direction: row;
+    justify-content: center;
+    margin-top: 14px;
+}
+
+.hemicycle__column {
+    flex-shrink: 1;
+    margin: 0 12px;
+}
+
+.legend-row {
+    flex-direction: row;
+    align-items: center;
+    margin: 3px 0;
+}
+
+.legend-row .party-chip {
+    flex-shrink: 1;
+}
+
+.legend-row__value {
+    color: var(--white);
+    font-size: 17px;
+    -unity-font-style: bold;
+    margin: 0 0 0 8px;
+    padding: 0;
+}
+
+/* Step 3, in the mockup's order: vote bars, one row of Sí / Abs / No per bloc, round selector and its rule. */
+/* No negative margins inside the scroll body: they would make it wider than the screen. */
+.round-selector {
+    flex-direction: row;
+    margin: 14px 0 0 0;
+}
+
+.round-selector__button {
+    flex-grow: 1;
+    flex-basis: 0;
+    margin: 0 4px;
+}
+
+.pact-bar {
+    margin-top: 10px;
+}
+
+.pact-bar__track {
+    flex-direction: row;
+    height: 22px;
+    background-color: rgba(20, 23, 31, 0.6);
+    border-width: 2px;
+    border-color: var(--ink);
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+.pact-bar__segment {
+    height: 100%;
+    border-right-width: 1px;
+    border-color: var(--ink);
+}
+
+.pact-bar__mark {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    margin-left: -1px;
+    background-color: var(--mustard);
+}
+
+.pact-bar__label {
+    color: var(--cream);
+    font-size: 15px;
+    margin: 2px 0 0 0;
+    padding: 0;
+}
+
+/* "176" under the mark of the yes bar. */
+.pact-bar__mark-label {
+    position: absolute;
+    top: 24px;
+    translate: -50% 0;
+    color: var(--mustard);
+    font-size: 15px;
+    -unity-font-style: bold;
+    margin: 0;
+    padding: 0;
+}
+
+.vote-row {
+    flex-direction: row;
+    align-items: center;
+    margin: 3px 0;
+}
+
+.vote-row__name {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-direction: row;
+    align-items: center;
+    min-width: 0;
+}
+
+.vote-row__name .party-chip {
+    flex-shrink: 1;
+}
+
+.vote-row__seats {
+    color: var(--white);
+    font-size: 16px;
+    -unity-font-style: bold;
+    margin: 0 0 0 6px;
+    padding: 0;
+}
+
+.vote-row__column {
+    width: 52px;
+    margin: 0 0 0 6px;
+    padding: 0;
+    color: var(--cream);
+    font-size: 13px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+}
+
+.vote-button {
+    width: 52px;
+    min-height: 36px;
+    margin: 0 0 0 6px;
+    padding: 0;
+    background-color: var(--cream);
+    color: var(--ink);
+    font-size: 14px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    border-width: 2px;
+    border-color: var(--ink);
+    border-radius: 8px;
+}
+
+.vote-button:hover:enabled {
+    background-color: #FFF6E2;
+}
+
+.vote-button--selected,
+.vote-button--selected:hover:enabled {
+    background-color: var(--mustard);
+    border-width: 4px;
 }
 
 /* Info pages */
@@ -994,12 +1316,12 @@
     margin-left: 6px;
 }
 
-/* Scrollbars, drawn like the rest of the UI: a dark rail and an always-mustard thumb, both with an ink outline.
-   No arrow buttons. Selectors start with .app .unity-scroll-view and use compound classes so they are more
-   specific than the default theme. */
+/* Scrollbars, drawn like the rest of the UI: a thin dark rail and an always-mustard thumb, both with an ink
+   outline. No arrow buttons, and never a horizontal one: every screen scrolls only vertically. Selectors start
+   with .app .unity-scroll-view and use compound classes so they are more specific than the default theme. */
 .app .unity-scroll-view .unity-scroller.unity-scroller--vertical {
-    width: 14px;
-    min-width: 14px;
+    width: 10px;
+    min-width: 10px;
     margin: 0 0 0 6px;
     padding: 0;
     border-width: 0;
@@ -1007,12 +1329,7 @@
 }
 
 .app .unity-scroll-view .unity-scroller.unity-scroller--horizontal {
-    height: 14px;
-    min-height: 14px;
-    margin: 6px 0 0 0;
-    padding: 0;
-    border-width: 0;
-    background-color: rgba(0, 0, 0, 0);
+    display: none;
 }
 
 .app .unity-scroll-view .unity-scroller > .unity-scroller__low-button.unity-repeat-button,
@@ -1041,7 +1358,7 @@
     background-color: rgba(20, 23, 31, 0.6);
     border-width: 2px;
     border-color: var(--ink);
-    border-radius: 7px;
+    border-radius: 5px;
 }
 
 .app .unity-scroll-view .unity-scroller .unity-base-slider__drag-container .unity-base-slider__dragger,
@@ -1051,21 +1368,15 @@
     background-color: var(--mustard);
     border-width: 2px;
     border-color: var(--ink);
-    border-radius: 7px;
+    border-radius: 5px;
 }
 
-/* The thumb stretches across the rail (left/right or top/bottom at 0, size auto), so both always share the
+/* The thumb stretches across the rail (left/right at 0, width auto), so both always share the
    same thickness whatever width the theme gives the scroller. Only its length is set by the ScrollView. */
 .app .unity-scroll-view .unity-scroller--vertical .unity-base-slider__drag-container .unity-base-slider__dragger {
     left: 0;
     right: 0;
     width: auto;
-}
-
-.app .unity-scroll-view .unity-scroller--horizontal .unity-base-slider__drag-container .unity-base-slider__dragger {
-    top: 0;
-    bottom: 0;
-    height: auto;
 }
 
 .app .unity-scroll-view .unity-scroller .unity-base-slider__drag-container .unity-base-slider__dragger-border {

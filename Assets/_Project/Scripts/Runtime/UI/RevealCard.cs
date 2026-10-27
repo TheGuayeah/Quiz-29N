@@ -77,11 +77,10 @@ namespace Quiz29N.UI
                 verdict.EnableInClassList("card__verdict--hit", correct);
                 verdict.EnableInClassList("card__verdict--miss", !correct);
                 party.text = partyDefinition != null ? partyDefinition.displayName.ToUpperInvariant() : proposal.partyId;
+                // The text stays white with a shadow (.card__party--brand); only the background is the party's.
+                party.EnableInClassList("card__party--brand", partyDefinition != null);
                 if (partyDefinition != null)
-                {
                     party.style.backgroundColor = partyDefinition.brandColor;
-                    party.style.color = partyDefinition.textColor;
-                }
                 excerpt.text = string.IsNullOrEmpty(proposal.sourceExcerpt) ? "" : $"«{proposal.sourceExcerpt}»";
                 if (proposal.IsStatement)
                     page.text = $"Declaración pública · {proposal.candidate} · {proposal.madeOn}";
