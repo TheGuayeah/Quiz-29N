@@ -43,6 +43,8 @@ mono_crash.*
 # Builds
 # Unity's temp folder for Android builds
 /.utmp/
+# Store screenshots and feature graphic (Quiz 29N → Capturas para Google Play)
+/Screenshots/
 *.apk
 *.aab
 *.unitypackage
