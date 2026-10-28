@@ -4,6 +4,9 @@ using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
 using UnityEngine;
+#if UNITY_ANDROID
+using UnityEditor.Android;
+#endif
 
 namespace Quiz29N.Editor
 {
@@ -12,13 +15,18 @@ namespace Quiz29N.Editor
     /// 64-bit), signed with the project's upload keystore. Unity never stores keystore passwords, so they must be
     /// typed in Project Settings → Player → Publishing Settings in the same Editor session; without them it stops
     /// instead of signing with the debug key, which Play rejects. Builds never load the Editor-only drafts: they ship
-    /// whatever is in StreamingAssets/content.
-    /// Run it from the "Quiz 29N" menu, or from outside the Editor by creating Temp/quiz29n-aab.request.
+    /// whatever is in StreamingAssets/content. Before building it sets the adaptive launcher icon from
+    /// Icons/Android (made by Tools/generate_android_icons.py): every supported Android version draws that one, and
+    /// without it the launcher shows Unity's logo even with a default icon set.
+    /// Run it from the "Quiz 29N" menu, or from outside the Editor by creating Temp/quiz29n-aab.request
+    /// (write "bump" in it to raise the version code first: Play rejects a code it has already received).
     /// </summary>
     [InitializeOnLoad]
     public static class AndroidBundleBuild
     {
         const string RequestPath = "Temp/quiz29n-aab.request";
+        const string IconBackground = "Assets/_Project/Icons/Android/icon_background.png";
+        const string IconForeground = "Assets/_Project/Icons/Android/icon_foreground.png";
 
         static double nextRequestCheck;
 
@@ -34,7 +42,10 @@ namespace Quiz29N.Editor
             nextRequestCheck = EditorApplication.timeSinceStartup + 1;
             if (EditorApplication.isCompiling || EditorApplication.isPlayingOrWillChangePlaymode || !File.Exists(RequestPath))
                 return;
+            var bump = File.ReadAllText(RequestPath).Trim().ToLowerInvariant() == "bump";
             File.Delete(RequestPath);
+            if (bump)
+                PlayerSettings.Android.bundleVersionCode++;
             Build();
         }
 
@@ -49,6 +60,9 @@ namespace Quiz29N.Editor
                                "activa Custom Keystore, elige el keystore y el alias y escribe sus contraseñas (Unity no las guarda entre sesiones).");
                 return;
             }
+
+            if (!ApplyIcons())
+                return;
 
             // What Play requires: an app bundle, 64-bit code (IL2CPP for ARM64).
             EditorUserBuildSettings.buildAppBundle = true;
@@ -76,6 +90,29 @@ namespace Quiz29N.Editor
                           $"{summary.totalTime.TotalMinutes:0.0} min)");
             else
                 Debug.LogError($"[AAB] La compilación ha fallado ({summary.result}, {summary.totalErrors} errores). Revisa la consola.");
+        }
+
+        /// <summary>The adaptive icon's two layers (background first, then foreground), at every density.</summary>
+        static bool ApplyIcons()
+        {
+#if UNITY_ANDROID
+            var background = AssetDatabase.LoadAssetAtPath<Texture2D>(IconBackground);
+            var foreground = AssetDatabase.LoadAssetAtPath<Texture2D>(IconForeground);
+            if (background == null || foreground == null)
+            {
+                Debug.LogError($"[AAB] Faltan las capas del icono en {Path.GetDirectoryName(IconBackground)}. " +
+                               "Genéralas con python3 Tools/generate_android_icons.py.");
+                return false;
+            }
+            var icons = PlayerSettings.GetPlatformIcons(NamedBuildTarget.Android, AndroidPlatformIconKind.Adaptive);
+            foreach (var icon in icons)
+                icon.SetTextures(background, foreground);
+            PlayerSettings.SetPlatformIcons(NamedBuildTarget.Android, AndroidPlatformIconKind.Adaptive, icons);
+            return true;
+#else
+            Debug.LogError("[AAB] Cambia la plataforma a Android en Build Profiles antes de compilar el app bundle.");
+            return false;
+#endif
         }
     }
 }
