@@ -3,7 +3,7 @@ using Quiz29N.Data;
 
 namespace Quiz29N.Content
 {
-    /// <summary>Validated, verified-only content ready for the game modes (except the Editor draft preview).</summary>
+    /// <summary>Validated, verified-only content ready for the game modes (except the draft preview: Editor, or a test build with drafts).</summary>
     public class GameContent
     {
         public readonly List<Proposal> Proposals;
@@ -14,13 +14,13 @@ namespace Quiz29N.Content
         public readonly int ContentVersion;
         public readonly List<string> Warnings;
         /// <summary>
-        /// Parties that take part in Clásico, Por tema and Afinidad: all of them, except in the Editor draft preview,
+        /// Parties that take part in Clásico, Por tema and Afinidad: all of them, except in the draft preview,
         /// where a party without any proposal is left out.
         /// </summary>
         public readonly IReadOnlyList<string> ProposalPartyIds;
-        /// <summary>Editor only: the proposal modes play the unverified drafts (QuizConfig.previewDraftProposals).</summary>
+        /// <summary>The proposal modes play the unverified drafts (Editor preview or a test build with drafts).</summary>
         public readonly bool HasDraftProposals;
-        /// <summary>Editor only: Hipocresía plays the unverified draft promises (QuizConfig.previewDraftPromises).</summary>
+        /// <summary>Hipocresía plays the unverified draft promises (Editor preview or a test build with drafts).</summary>
         public readonly bool HasDraftPromises;
 
         public bool IsDraftPreview => HasDraftProposals || HasDraftPromises;

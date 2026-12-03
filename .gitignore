@@ -63,3 +63,7 @@ crashlytics-build.properties
 # OS
 .DS_Store
 Thumbs.db
+
+# Drafts copied in only while building the closed-testing bundle (AndroidBundleBuild)
+/Assets/StreamingAssets/drafts/
+/Assets/StreamingAssets/drafts.meta

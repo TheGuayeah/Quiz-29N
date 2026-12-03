@@ -14,12 +14,14 @@ namespace Quiz29N.Editor
     /// Builds the Android App Bundle (.aab) for Google Play into Builds/Android: IL2CPP, ARM64 (Play requires
     /// 64-bit), signed with the project's upload keystore. Unity never stores keystore passwords, so they must be
     /// typed in Project Settings → Player → Publishing Settings in the same Editor session; without them it stops
-    /// instead of signing with the debug key, which Play rejects. Builds never load the Editor-only drafts: they ship
-    /// whatever is in StreamingAssets/content. Before building it sets the adaptive launcher icon from
+    /// instead of signing with the debug key, which Play rejects. A normal build ships only StreamingAssets/content.
+    /// The test build with drafts (for closed testing only, never production) also carries the unverified drafts
+    /// (<see cref="BuildDrafts"/>). Before building it sets the adaptive launcher icon from
     /// Icons/Android (made by Tools/generate_android_icons.py): every supported Android version draws that one, and
     /// without it the launcher shows Unity's logo even with a default icon set.
-    /// Run it from the "Quiz 29N" menu, or from outside the Editor by creating Temp/quiz29n-aab.request
-    /// (write "bump" in it to raise the version code first: Play rejects a code it has already received).
+    /// Run it from the "Quiz 29N" menu, or from outside the Editor by creating Temp/quiz29n-aab.request. Words in it:
+    /// "bump" raises the version code first (Play rejects a code it has already received), "version=X" sets the
+    /// version name, and "drafts" makes the test build with drafts.
     /// </summary>
     [InitializeOnLoad]
     public static class AndroidBundleBuild
@@ -42,15 +44,22 @@ namespace Quiz29N.Editor
             nextRequestCheck = EditorApplication.timeSinceStartup + 1;
             if (EditorApplication.isCompiling || EditorApplication.isPlayingOrWillChangePlaymode || !File.Exists(RequestPath))
                 return;
-            var bump = File.ReadAllText(RequestPath).Trim().ToLowerInvariant() == "bump";
+            var words = File.ReadAllText(RequestPath).Trim().ToLowerInvariant().Split((char[])null, System.StringSplitOptions.RemoveEmptyEntries);
             File.Delete(RequestPath);
-            if (bump)
+            foreach (var word in words.Where(w => w.StartsWith("version=")))
+                PlayerSettings.bundleVersion = word.Substring("version=".Length);
+            if (words.Contains("bump"))
                 PlayerSettings.Android.bundleVersionCode++;
-            Build();
+            Build(words.Contains("drafts"));
         }
 
         [MenuItem("Quiz 29N/Compilar app bundle (Google Play)")]
-        static void Build()
+        static void BuildRelease() => Build(false);
+
+        [MenuItem("Quiz 29N/Compilar app bundle de prueba con borradores (solo prueba cerrada)")]
+        static void BuildWithDrafts() => Build(true);
+
+        static void Build(bool withDrafts)
         {
             if (!PlayerSettings.Android.useCustomKeystore || !File.Exists(PlayerSettings.Android.keystoreName) ||
                 string.IsNullOrEmpty(PlayerSettings.Android.keyaliasName) ||
@@ -73,21 +82,33 @@ namespace Quiz29N.Editor
             var code = PlayerSettings.Android.bundleVersionCode;
             var dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Builds", "Android"));
             Directory.CreateDirectory(dir);
-            var path = Path.Combine(dir, $"QuizElectoral-{version}-{code}.aab");
+            var path = Path.Combine(dir, $"QuizElectoral-{version}-{code}{(withDrafts ? "-borradores" : "")}.aab");
 
-            var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+            BuildReport report;
+            try
             {
-                scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray(),
-                locationPathName = path,
-                target = BuildTarget.Android,
-                targetGroup = BuildTargetGroup.Android,
-                options = BuildOptions.None,
-            });
+                if (withDrafts && !BuildDrafts.Copy())
+                    return;
+                report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+                {
+                    scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray(),
+                    locationPathName = path,
+                    target = BuildTarget.Android,
+                    targetGroup = BuildTargetGroup.Android,
+                    options = BuildOptions.None,
+                });
+            }
+            finally
+            {
+                // The drafts must never stay in StreamingAssets: the next normal build would ship them.
+                if (withDrafts)
+                    BuildDrafts.Delete();
+            }
 
             var summary = report.summary;
             if (summary.result == BuildResult.Succeeded)
                 Debug.Log($"[AAB] Compilado: {path} ({summary.totalSize / (1024f * 1024f):0.0} MB, versión {version}, código {code}, " +
-                          $"{summary.totalTime.TotalMinutes:0.0} min)");
+                          $"{summary.totalTime.TotalMinutes:0.0} min{(withDrafts ? ", con borradores: solo para prueba cerrada" : "")})");
             else
                 Debug.LogError($"[AAB] La compilación ha fallado ({summary.result}, {summary.totalErrors} errores). Revisa la consola.");
         }

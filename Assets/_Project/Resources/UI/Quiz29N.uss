@@ -399,6 +399,7 @@
     font-size: 22px;
     -unity-font-style: bold;
     color: var(--ink);
+    white-space: normal;
     margin-bottom: 8px;
 }
 
@@ -912,6 +913,11 @@
 .radar__label {
     position: absolute;
     align-items: center;
+}
+
+/* Long names go one word per line, so the side chips stay inside the chart. */
+.radar__label .party-chip__name {
+    -unity-text-align: middle-center;
 }
 
 .radar__percent {

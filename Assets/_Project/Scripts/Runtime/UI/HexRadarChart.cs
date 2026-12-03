@@ -50,7 +50,11 @@ namespace Quiz29N.UI
             {
                 var label = new VisualElement();
                 label.AddToClassList("radar__label");
-                label.Add(Ui.MakePartyChip(axis.Party, compact: true));
+                var chip = Ui.MakePartyChip(axis.Party, compact: true);
+                // One word per line (FRENTE / AMPLIO): on the side axes a one-line name runs off the chart.
+                var name = chip.Q<Label>(className: "party-chip__name");
+                name.text = name.text.Replace(' ', '\n');
+                label.Add(chip);
                 label.Add(Ui.MakeLabel($"{Mathf.RoundToInt(axis.Percent)} %", "radar__percent"));
                 // Centered on its anchor whatever the chip width.
                 label.style.translate = new Translate(Length.Percent(-50), Length.Percent(-50));

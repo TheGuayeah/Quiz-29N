@@ -13,7 +13,7 @@ namespace Quiz29N.Content
         public const int MinBlindTextLength = 120;
         public const int MaxBlindTextLength = 220;
 
-        /// <param name="previewDrafts">Editor draft preview only: also accepts entries that are not verified yet.</param>
+        /// <param name="previewDrafts">Draft preview only (Editor, or a test build with drafts): also accepts entries that are not verified yet.</param>
         public static List<Proposal> ValidateProposals(ProposalBank bank, IList<string> partyIds, List<string> warnings,
             bool previewDrafts = false)
         {
@@ -58,7 +58,7 @@ namespace Quiz29N.Content
         }
 
         /// <summary>
-        /// Editor draft preview only: the parties that have at least one proposal in the bank. A party missing from the
+        /// Draft preview only: the parties that have at least one proposal in the bank. A party missing from the
         /// draft would otherwise empty every topic, because <see cref="EqualizeByTopic"/> levels down.
         /// </summary>
         public static List<string> PartiesWithProposals(ProposalBank bank, IList<string> partyIds, List<string> warnings)
@@ -123,7 +123,7 @@ namespace Quiz29N.Content
         }
 
         /// <param name="previewDrafts">
-        /// Editor draft preview only: also accepts unreviewed entries and keeps the ones that still miss a source or the
+        /// Draft preview only: also accepts unreviewed entries and keeps the ones that still miss a source or the
         /// vote record, with a warning, so the real drafts can be played before the double review.
         /// </param>
         public static List<PastPromise> ValidatePromises(PromiseBank bank, IList<string> partyIds, List<string> warnings,

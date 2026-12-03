@@ -22,6 +22,11 @@ namespace Quiz29N.Content
         public const string DraftPromisesPath = "Docs/Hipocresia/promesas_borrador.json";
         /// <summary>Real proposals from the 2023 and 2024 programs awaiting review. Editor preview only.</summary>
         public const string DraftProposalsPath = "Docs/Propuestas/propuestas_borrador.json";
+        /// <summary>
+        /// StreamingAssets folder where only a test build with drafts (AndroidBundleBuild) carries copies of the two
+        /// draft files. Release builds have no such folder, so they never load drafts.
+        /// </summary>
+        public const string BuildDraftsFolder = "drafts";
 
         readonly QuizConfig config;
         readonly IList<string> partyIds;
@@ -44,32 +49,34 @@ namespace Quiz29N.Content
             yield return LoadFile<AffinityBank>(AffinityFile, b => b.contentVersion, b => affinity = b);
             yield return LoadFile<PromiseBank>(PromisesFile, b => b.contentVersion, b => promises = b);
 
-            var draftProposals = false;
-            var draftPromises = false;
+            ProposalBank draftProposalBank = null;
+            PromiseBank draftPromiseBank = null;
 #if UNITY_EDITOR
             if (config.previewDraftProposals)
-            {
-                var draft = LoadDraft<ProposalBank>(DraftProposalsPath, "QuizConfig.previewDraftProposals", ProposalsFile);
-                if (draft != null)
-                {
-                    Debug.LogWarning($"[Content] Clásico, Por tema y A ciegas usan el BORRADOR sin verificar ({draft.proposals.Count} propuestas).");
-                    proposals = draft;
-                    // The curated questions point at the placeholder ids; Afinidad builds its rounds from the drafts instead.
-                    affinity = null;
-                    draftProposals = true;
-                }
-            }
+                draftProposalBank = LoadDraft<ProposalBank>(DraftProposalsPath, "QuizConfig.previewDraftProposals", ProposalsFile);
             if (config.previewDraftPromises)
-            {
-                var draft = LoadDraft<PromiseBank>(DraftPromisesPath, "QuizConfig.previewDraftPromises", PromisesFile);
-                if (draft != null)
-                {
-                    Debug.LogWarning($"[Content] Hipocresía usa el BORRADOR sin verificar ({draft.promises.Count} promesas).");
-                    promises = draft;
-                    draftPromises = true;
-                }
-            }
+                draftPromiseBank = LoadDraft<PromiseBank>(DraftPromisesPath, "QuizConfig.previewDraftPromises", PromisesFile);
+#else
+            yield return LoadBuildDraft<ProposalBank>(DraftProposalsPath, b => draftProposalBank = b);
+            yield return LoadBuildDraft<PromiseBank>(DraftPromisesPath, b => draftPromiseBank = b);
 #endif
+
+            var draftProposals = false;
+            var draftPromises = false;
+            if (draftProposalBank != null)
+            {
+                Debug.LogWarning($"[Content] Clásico, Por tema y A ciegas usan el BORRADOR sin verificar ({draftProposalBank.proposals.Count} propuestas).");
+                proposals = draftProposalBank;
+                // The curated questions point at the placeholder ids; Afinidad builds its rounds from the drafts instead.
+                affinity = null;
+                draftProposals = true;
+            }
+            if (draftPromiseBank != null)
+            {
+                Debug.LogWarning($"[Content] Hipocresía usa el BORRADOR sin verificar ({draftPromiseBank.promises.Count} promesas).");
+                promises = draftPromiseBank;
+                draftPromises = true;
+            }
 
             var warnings = new List<string>();
             var proposalPartyIds = draftProposals
@@ -101,6 +108,15 @@ namespace Quiz29N.Content
                 Debug.LogWarning($"[Content] Vista previa de borradores activa. Desactiva {flagName} para volver a {fallbackFile}.");
             return bank;
         }
+#else
+        /// <summary>The copy of a draft file in StreamingAssets/drafts; null when the build has none.</summary>
+        static IEnumerator LoadBuildDraft<T>(string draftPath, Action<T> onDone) where T : class
+        {
+            var fileName = Path.GetFileName(draftPath);
+            string json = null;
+            yield return Download(StreamingAssetsUrl(BuildDraftsFolder, fileName), 0, j => json = j);
+            onDone(Parse<T>(json, $"StreamingAssets/{BuildDraftsFolder}/{fileName}"));
+        }
 #endif
 
         IEnumerator LoadFile<T>(string fileName, Func<T, int> versionOf, Action<T> onDone) where T : class
@@ -122,7 +138,7 @@ namespace Quiz29N.Content
             var cached = Parse<T>(ReadCache(fileName), "cache/" + fileName);
 
             string fallbackJson = null;
-            yield return Download(StreamingAssetsUrl(fileName), 0, json => fallbackJson = json);
+            yield return Download(StreamingAssetsUrl("content", fileName), 0, json => fallbackJson = json);
             var fallback = Parse<T>(fallbackJson, "StreamingAssets/" + fileName);
 
             if (cached != null && (fallback == null || versionOf(cached) >= versionOf(fallback)))
@@ -131,9 +147,9 @@ namespace Quiz29N.Content
                 onDone(fallback);
         }
 
-        static string StreamingAssetsUrl(string fileName)
+        static string StreamingAssetsUrl(string folder, string fileName)
         {
-            var path = Path.Combine(Application.streamingAssetsPath, "content", fileName);
+            var path = Path.Combine(Application.streamingAssetsPath, folder, fileName);
             // Android and WebGL already return a URL; desktop and iOS return a plain path.
             return path.Contains("://") ? path : new Uri(path).AbsoluteUri;
         }

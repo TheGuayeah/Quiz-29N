@@ -34,7 +34,7 @@ Unity.exe -batchmode -projectPath . -runTests -testPlatform EditMode -testResult
 
 `Assets/StreamingAssets/content/` contiene **datos de prueba** ficticios, marcados con `[EJEMPLO]` e `isSample: true`; la página de Metodología avisa de que no son reales. Para regenerarlos ejecuta `python3 Tools/generate_sample_content.py`.
 
-Hasta que existan los programas del 29N, los borradores reales están en `Docs/Propuestas/propuestas_borrador.json` (propuestas) y `Docs/Hipocresia/promesas_borrador.json` (promesas). Con `QuizConfig.previewDraftProposals` y `QuizConfig.previewDraftPromises`, el Editor los carga en lugar de los datos de prueba y cada ronda indica «BORRADOR». Las builds nunca los cargan: solo pasan a `StreamingAssets` después de la doble revisión.
+Hasta que existan los programas del 29N, los borradores reales están en `Docs/Propuestas/propuestas_borrador.json` (propuestas) y `Docs/Hipocresia/promesas_borrador.json` (promesas). Con `QuizConfig.previewDraftProposals` y `QuizConfig.previewDraftPromises`, el Editor los carga en lugar de los datos de prueba y cada ronda indica «BORRADOR». Las builds normales nunca los cargan: solo pasan a `StreamingAssets/content` después de la doble revisión. La única excepción es el app bundle de prueba con borradores (ver Google Play), que es solo para la prueba cerrada.
 
 El contenido real se publica en un CDN y se configura en `QuizConfig.remoteContentBaseUrl`, así que añadir propuestas no requiere una nueva build.
 
@@ -48,6 +48,9 @@ Todo se lanza desde el menú **Quiz 29N** del Editor:
 - **Capturas para Google Play (tablet):** todas las pantallas a 1440×2560, válidas para tablets de 7" y de 10".
 - **Capturas para Google Play Games (PC):** todas las pantallas a 2560×1440, en vertical y centradas sobre el fondo del juego.
 - **Compilar app bundle (Google Play):** genera `Builds/Android/QuizElectoral-<versión>-<código>.aab` (IL2CPP, ARM64) firmado con la clave de subida.
+- **Compilar build Web (itch.io):** genera `Builds/Web/QuizElectoral-<versión>.zip`, listo para subir a itch.io con `index.html` en la raíz. Usa Brotli con descompresión de respaldo y un lienzo de 450×800. En itch.io marca «This file will be played in the browser», «Insertar en la página» a 450×800, «Compatible con dispositivos móviles» y «Botón de pantalla completa». También se lanza sin abrir el Editor con `-batchmode -executeMethod Quiz29N.Editor.WebBuild.BuildFromCommandLine`; añade `-drafts` para la versión con borradores.
+- **Compilar build Web con borradores (itch.io, página restringida):** igual, con los borradores, solo para una página restringida o con contraseña.
+- **Compilar app bundle de prueba con borradores (solo prueba cerrada):** igual, pero incluye los borradores de propuestas y promesas sin verificar, y cada ronda indica «BORRADOR». Genera `…-borradores.aab`. Nunca lo subas a producción.
 
 Las capturas se guardan en `Screenshots/GooglePlay`, que no está en git. Usan el contenido que cargue `QuizConfig`, borradores incluidos, así que antes de publicarlas comprueba que el contenido esté verificado.
 
